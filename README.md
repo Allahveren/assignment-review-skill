@@ -1,20 +1,40 @@
 # assignment-review-skill
 
-Kurs tapşırıqlarını yoxlayan skill. Başlanğıc alətlər: Excel, SQL, Power BI, Python, statistika. Skill heç bir müəllimə, qrupa və ya Drive-a bağlı deyil, hamı üçün eyni işləyir.
+[Azərbaycan dilində](README.az.md)
 
-## Tərkib
+A skill that reviews course assignments. Starting tools: Excel, SQL, Power BI, Python, statistics. It is not tied to any teacher, group or Drive, and works the same for everyone.
 
-- `SKILL.md` — skill-in özü (frontmatter: `name`, `description`) və bütün yoxlama qaydaları.
-- `.gitignore` — yerli `yaddas/` qovluğunu və hesabat fayllarını repo-dan kənarda saxlayır.
+## What it does
 
-## Quraşdırma
+- Asks for the group, task number, deadline and syllabus before every review.
+- Grades out of 10 (each sheet 1 / 0.5 / 0) and sorts findings into Correct, Warning and Error.
+- Marks late and missing submissions, and estimates copying and AI-use suspicion (never an automatic deduction).
+- Builds a 3-sheet Excel report with short Classroom feedback. Nothing is published without the teacher's approval.
+- Prepares questions for the next session.
 
-`SKILL.md` faylını istifadə etdiyiniz alətin skill qovluğuna `assignment-review/SKILL.md` kimi qoyun (məsələn Claude Code üçün `~/.claude/skills/assignment-review/`).
+## Files
 
-## Yaddaş
+- `SKILL.md` - the skill (English only, read by the AI). Reports and feedback are written in Azerbaijani by default.
+- `docs/RULES.az.md` - the same rules in Azerbaijani, for people. Not read by the skill.
+- `examples/` - sample screenshots with 6 fictional students for each tool, in English and Azerbaijani.
+- `.gitignore` - keeps the local `yaddas/` folder and all student work files out of the repository.
 
-İlk istifadədə skill işçi qovluqda `yaddas/` qovluğunu özü yaradır və orada saxlayır: tələbə tarixçəsi, rubrika bankı, müəllimin üslubu. Bu məlumat yalnız sizin kompüterinizdə qalır və `.gitignore`-dadır. Repo-ya şəxsi məlumat (tələbə adı, email, bal, fayl linki, nəticə) əlavə etməyin.
+## Install
 
-## Qaydalar
+Put `SKILL.md` into your tool's skills folder as `assignment-review/SKILL.md` (for Claude Code: `~/.claude/skills/assignment-review/`).
 
-Qrup, tapşırıq, deadline və sillabus hər yoxlamada soruşulur. Qiymət, rəy və hesabat əvvəlcə müəllimə göstərilir, təsdiqsiz heç nə dərc edilmir.
+## Memory
+
+On first use the skill creates a `yaddas/` folder in your working directory: student history, rubric bank, teacher style. It stays on your computer and is git-ignored. Never commit student names, scores, emails or file links.
+
+## Examples (fictional students)
+
+Overall summary sheet, 6 students per tool:
+
+| Excel | SQL |
+|---|---|
+| ![Excel](examples/sample_excel_en.png) | ![SQL](examples/sample_sql_en.png) |
+
+| Power BI | Python |
+|---|---|
+| ![Power BI](examples/sample_powerbi_en.png) | ![Python](examples/sample_python_en.png) |

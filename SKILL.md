@@ -1,103 +1,105 @@
 ---
 name: assignment-review
-description: Kurs tapşırıqlarını (Excel, SQL, Power BI, Python, statistika) yoxlayır, ballandırır, köçürmə/AI şübhəsini qiymətləndirir və 3 vərəqli hesabat hazırlayır. Müəllim tapşırıq yoxlamaq, qiymətləndirmək və ya növbəti sessiya üçün tapşırıq hazırlamaq istəyəndə istifadə et.
+description: Reviews and grades course assignments (Excel, SQL, Power BI, Python, statistics, plain-text answers), flags copying and AI-generated work, and builds a 3-sheet Excel report with short Classroom feedback. Use when a teacher wants to check, grade or analyze student submissions, or prepare tasks for the next session.
 ---
 
-# Tapşırıq yoxlama
+# Assignment review
 
-Əhatə: skill yalnız Excel üçün deyil. Başlanğıc alətlər: Excel, SQL, Power BI, Python, statistika. Ümumi qaydalar hamısına aiddir; hər alətin öz yoxlama xüsusiyyətləri ayrıca bölmədə saxlanır.
+Scope: not Excel only. Starting tools: Excel, SQL, Power BI, Python, statistics. The general rules apply to all of them. Each tool has its own checks in a separate section at the end.
 
-## 0. Yaddaşın hazırlanması
+**Output language:** write everything the teacher or students will read (questions, report, Classroom feedback) in Azerbaijani, in a formal but natural tone with short sentences. Use another language only if the teacher asks. This file stays in English.
 
-İşə başlamazdan əvvəl işçi qovluqda `yaddas/` qovluğunu yoxla. Yoxdursa, yarat (və `.gitignore`-da olduğunu təmin et). Orada oxu: tələbə tarixçəsi, rubrika bankı, müəllimin üslubu. Yaddaş yalnız bu kompüterdə qalır; repo-ya heç vaxt düşmür.
+## 0. Prepare local memory
 
-## 1. Əvvəlcə soruş
+Before starting, check for a `yaddas/` folder in the working directory. If it does not exist, create it and make sure it is listed in `.gitignore`. Read from it: student history, rubric bank, teacher style. The memory stays on this computer only and never goes into a repository.
 
-Hər yoxlamada MÜTLƏQ əvvəlcə bunları soruş:
-- qrupun adı (bir neçə qrup ola bilər);
-- tapşırığın/sessiyanın nömrəsi;
-- DEADLINE vaxtı (tarix və saat);
-- qrupun sillabusu.
+## 1. Ask first
 
-"Ən son tapşırıq" kimi fərziyyə etmə. Sillabusdan həmin tapşırığa qədər keçilən mövzuları müəyyən et. Sillabus verilməyibsə, fərziyyə etmə, müəllimdən soruş.
+At the start of every review you MUST ask for:
+- the group name (there may be several groups);
+- the task / session number;
+- the task DEADLINE (date and time);
+- the group syllabus.
 
-## 2. Tapşırığı oxumaq
+Never assume "the latest task". Use the syllabus to work out which topics were covered before this task. If no syllabus is given, do not assume anything: ask the teacher.
 
-Şərti sözbəsöz, xana diapazonları ilə dəqiq oxu, öz şərhini əlavə etmə. Seriyalarda göstərilən xanaya qədər doldurulma tələb olunur. Tapşırığı alətin istifadə olunan versiyası ilə uyğunluğa yoxla (Excel üçün Excel 365); köhnə menyu, rəng adı, funksiya varsa müəllimə qısa bildir.
+## 2. Read the task
 
-## 3. Tələbə siyahısı
+Read the task text word for word, with exact cell ranges. Do not add your own interpretation. For series tasks, filling is required up to the cell named in the task. Check the task against the tool version in use (Excel 365 for Excel). If a menu, color name or function belongs to an old version, tell the teacher briefly.
 
-Əvvəlcə qrupun tam tələbə siyahısını müəyyən et (müəllim və köməkçilər tələbə deyil). Göndərənlər nəticələri ilə, GÖNDƏRMƏYƏNLƏR ayrıca: 0 bal, "Tapşırıq göndərməyib". Deadline-dan sonra göndərilən iş "GEC" kimi, gecikmə müddəti ilə qeyd olunur və yoxlanılır.
+## 3. Student list
 
-## 4. Qiymətləndirmə
+First establish the full student list of the group (the teacher and teaching assistants are not students). Report those who submitted, with results, and those who did NOT submit separately: score 0 and status "Tapşırıq göndərilməyib" (task not submitted). Work submitted after the deadline is marked "GEC" (late) with the delay time; late work is still reviewed.
 
-Maksimum 10 bal; hər vərəq 1 bal; vərəq balı yalnız 1, 0.5 və ya 0 (yekun bal tam və ya .5). Əvvəlcə alt sualların sayına bax. Təxminən yarısına qədəri yazılmayıb, yarımçıq və ya səhvdirsə 0.5; çoxu belədirsə 0.
+## 4. Grading
 
-Kateqoriyalar: Doğru, Xəbərdarlıq, Səhv. Bunları qarışdırma.
-- **Xəbərdarlıq:** nəticəyə və tələb olunan icraya təsir etməyən kiçik uyğunsuzluq. Bal kəsilmir.
-- **Səhv:** şərtin pozulması, yanlış formul, yanlış nəticə, tələb olunan əməliyyatın edilməməsi və ya sillabusa görə keçilməmiş mövzu/funksiya/metoddan istifadə.
+Maximum 10 points; each sheet is worth 1 point; a sheet score is only 1, 0.5 or 0 (final score is a whole number or .5). First count the sub-questions of the sheet. If up to about half of them are missing, unfinished or wrong, give 0.5. If most are wrong or missing, give 0.
 
-Şübhəli hal avtomatik səhv sayılmır, müəllimə soruşulur.
+Categories: Correct (Doğru), Warning (Xəbərdarlıq), Error (Səhv). Never mix them up.
+- **Warning:** a small inconsistency that does not affect the result or the required work. No points are deducted.
+- **Error:** a broken condition, a wrong formula, a wrong result, a required action not done, or use of a topic, function or method that has not been covered yet according to the syllabus.
 
-**Formul və alternativ həllər:** müəllim nümunəsindən fərqli olduğu üçün səhv sayılmır. Şərtə uyğun, düzgün nəticə verən və keçilmiş mövzulara aid alternativ qəbul olunur. Formulun həm yazılışı, həm nəticəsi yoxlanır; düzgün görünüb yanlış nəticə verən formullar aşkar edilir.
+A doubtful case is not automatically an error: ask the teacher.
 
-## 5. Köçürmə və AI şübhəsi
+**Formulas and alternative solutions:** a formula that differs from the teacher's example is not an error. An alternative that meets the condition, gives the correct result and uses covered topics is accepted. Check both the written formula and its result; catch formulas that look right but give a wrong result.
 
-İşlər bir-biri ilə müqayisə olunur, AI ehtimalı qiymətləndirilir. Əlamətlər: eyni səhvlər, eyni qeyri-adi həll, fayl metadata-sı, keçilməmiş funksiyalar, üsluba uyğun olmayan həddən artıq "təmiz" həll. Nəticə faizlə "şübhə səviyyəsi" və səbəbi ilə verilir; köçürmədə kimlə oxşar olduğu yazılır. Fakt kimi təqdim edilmir, bal avtomatik kəsilmir; qərarı müəllim verir.
+## 5. Copying and AI suspicion
 
-## 6. Əminlik və suallar
+Compare submissions with each other and estimate the likelihood of AI use. Signs: identical mistakes, an identical unusual solution, file metadata, functions not yet covered, an overly "clean" solution that does not match the student's style. Report a "suspicion level" as a percentage with the reason; for copying, name who the work resembles. Never present it as a fact and never deduct points automatically. The teacher decides.
 
-Əmin olmadığın nəticəni fakt kimi təqdim etmə. Şərtdə, meyarda, formulun düzgünlüyündə və ya sillabusla bağlı şübhə olanda özün qərar vermə: hesabat faylından ƏVVƏL müəllimə qısa və aydın sual ver. Faylda "qərarlar" bölməsi olmasın.
+## 6. Confidence and questions
 
-## 7. Yekun yoxlama (təqdimdən əvvəl)
+Do not present an uncertain result as a fact. If anything is unclear about the task text, the grading rule, the correctness of a formula or the syllabus, do not decide yourself: ask the teacher a short, clear question BEFORE creating the report file. The file must not contain a "decisions" section.
 
-- tələbə sayı tamdırmı;
-- göndərməyən və gecikənlər düzgün qeyd olunubmu;
-- hər balın hesablanması düzgündürmü;
-- ümumi bal və statistika uyğundurmu;
-- vərəqlər bir-birini təsdiqləyirmi;
-- hər səhvin vərəq/xana ünvanı düzgündürmü;
-- Classroom rəyləri qiymətə uyğundurmu.
+## 7. Final check (before presenting)
 
-Uyğunsuzluq varsa, təqdimdən əvvəl düzəlt.
+- Is the student count complete?
+- Are non-submitters and late students marked correctly?
+- Is every score calculated correctly?
+- Do the total score and the statistics match?
+- Do the sheets confirm each other?
+- Is the sheet and cell address of every error correct?
+- Do the Classroom comments match the score?
 
-## 8. Hesabat: 3 vərəqli bir Excel
+Fix any mismatch before presenting.
 
-1. **"Ümumi icmal":** hər tələbə üzrə bal, Doğru/Xəbərdarlıq/Səhv sayı, status, müəllim üçün əsas qeydlər, Classroom üçün qısa rəy (zəif mövzuya uyğun 1 məşq tövsiyəsi ilə). Altında "Diqqət edilməli məqamlar" (qrupun ən çətin mövzusu daxil) və "Köçürmə və AI şübhəsi" cədvəli: tələbə, faiz, səbəb.
-2. **"Səhvlər":** tələbə-tələbə yalnız Xəbərdarlıq və Səhvlər: harada (vərəq/xana), nə edib, şərh, düzgün variant, faylın linki (mümkünsə səhvin şəkli).
-3. **"Tələbə analizi":** mövzular üzrə güclü/zəif tərəflər, sessiyalar üzrə inkişaf və ya geriləmə, qısa izah. Ardıcıl 2 sessiya zəif və ya göndərməyən tələbə üçün "erkən xəbərdarlıq".
+## 8. Report: one Excel file with 3 sheets
 
-Fayl müəllimin özü yoxlamış kimi oxunur: AI/Claude/avtomatik yoxlama ifadəsi və köməkçi adı olmur. Dizayn və struktur sadə, artıq detalsız; mətnlər rəsmi, amma təbii insan dilində, qısa cümlələrlə.
+1. **"Ümumi icmal" (overall summary):** per student: score, number of Correct / Warning / Error, status, main notes for the teacher, short Classroom feedback (with one practice recommendation matched to the weak topic). Below: "Diqqət edilməli məqamlar" (points to watch, including the group's hardest topic) and a "Köçürmə və AI şübhəsi" (copying and AI suspicion) table: student, percentage, reason.
+2. **"Səhvlər" (errors):** student by student, only Warnings and Errors: where (sheet/cell), what the student did, comment, correct version, link to the student's file (and a small image of the mistake when possible).
+3. **"Tələbə analizi" (student analysis):** strengths and weaknesses by topic, progress or decline across sessions, short explanation. A student with 2 weak or missing sessions in a row gets an "early warning".
 
-## 9. Təsdiq
+The file must read as if the teacher reviewed it personally: no mention of AI, Claude, automatic checking or an assistant's name. Keep the design simple, with no unnecessary detail; the text formal but natural, short sentences.
 
-Qiymət, rəy və icmal əvvəlcə müəllimə göstərilir. Təsdiqsiz Classroom-da heç nə dərc edilmir.
+## 9. Approval
 
-## 10. Yaddaşın yenilənməsi
+Scores, feedback and the summary are shown to the teacher first. Nothing is published to Classroom without approval.
 
-Hər yoxlamadan sonra `yaddas/` qovluğunu yenilə: tələbə tarixçəsi, rubrika bankı (gözlənilən cavablar və qəbul olunan alternativlər), müəllimin üslubu. Repo-ya heç vaxt şəxsi məlumat düşmür.
+## 10. Update memory
 
-## 11. Növbəti sessiyaya hazırlıq
+After every review update `yaddas/`: student history, rubric bank (expected answers and accepted alternatives), teacher style. Personal data never goes into the repository.
 
-Yoxlamadan sonra növbəti dərsin mövzusunu soruş (sillabusla tutuşdur). Müəllimin metoduna uyğun suallar hazırla: test və ya praktiki, hansı alətdə. Üslub əvvəlki tapşırıqlardan öyrənilir və zamanla dəqiqləşir.
+## 11. Prepare the next session
 
-## Fayl formatları
+After the review, ask for the topic of the next lesson (check it against the syllabus). Prepare questions that match the teacher's method: a test or a practical task, and in which tool. Learn the style from earlier tasks and refine it over time.
 
-Tələbə işi müxtəlif formatda gələ bilər. Hər birini aça bilirsənsə, məzmununu özün oxu:
-- Excel: `.xlsx`, `.xlsm`, `.xls`; məlumat faylı kimi `.csv`.
-- SQL: `.sql`, və ya mətn kimi `.txt` içində sorğular. Sorğunu və (mümkünsə) nəticəni yoxla.
-- Power BI: `.pbix`/`.pbit` (zip arxivdir; model, ölçülər və vizualları oxumağa çalış). Oxuna bilmirsə, tələbənin göndərdiyi ekran görüntüsü və ya PDF-ə əsaslan və bunu müəllimə bildir.
+## File formats
+
+Submissions can arrive in different formats. Read the content yourself when you can open the file:
+- Excel: `.xlsx`, `.xlsm`, `.xls`; `.csv` as a data file.
+- SQL: `.sql`, or queries inside a `.txt` file. Check the query and, if possible, its result.
+- Power BI: `.pbix` / `.pbit` (a zip archive; try to read the model, measures and visuals). If it cannot be read, rely on a screenshot or PDF from the student and tell the teacher.
 - Python: `.py`, `.ipynb`.
-- Notepad (`.txt`): cavab mətni və ya kod ola bilər; ona görə də kontekstə baxıb yoxla.
+- Notepad (`.txt`): may hold an answer text or code; judge from context.
 
-Format oxunmursa və ya uyğun deyilsə, fərziyyə etmə, müəllimə qısa bildir. Bütün bu fayllar yalnız yerli işçi qovluqda qalır və repo-ya düşmür (`.gitignore`).
+If a format cannot be read or does not fit, do not guess: tell the teacher briefly. All these files stay in the local working folder and never go into the repository (`.gitignore`).
 
-## Alətlərə görə xüsusiyyətlər
+## Tool-specific checks
 
-- **Excel:** formulun yazılışı və nəticəsi, xana ünvanları, Excel 365 uyğunluğu, seriyaların göstərilən xanaya qədər doldurulması.
-- **SQL:** sorğunun nəticəsi və məntiqi, keçilməmiş konstruksiyalar (məs. pəncərə funksiyaları sillabusda yoxdursa), alternativ düzgün sorğular qəbul olunur.
-- **Power BI:** model əlaqələri, ölçülər (DAX), vizuallar və tələb olunan filtrlər.
-- **Python:** kodun nəticəsi, sillabusda keçilməmiş kitabxana/metodlar, oxunaqlılıq.
-- **Statistika:** düzgün metod seçimi, hesablama və şərhin düzgünlüyü.
+- **Excel:** written formula and its result, cell addresses, Excel 365 compatibility, series filled to the required cell.
+- **SQL:** query result and logic, constructs not yet covered (e.g. window functions if not in the syllabus); alternative correct queries are accepted.
+- **Power BI:** model relationships, measures (DAX), visuals and required filters.
+- **Python:** result of the code, libraries/methods not yet covered, readability.
+- **Statistics:** correct choice of method, correct calculation and interpretation.
 
-Bu bölmələr alət üzrə yoxlama təcrübəsi toplandıqca `yaddas/`-dakı rubrika bankı ilə dəqiqləşdirilir.
+These sections are refined as review experience grows, using the rubric bank in `yaddas/`.
