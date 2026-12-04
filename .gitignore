@@ -1,0 +1,5 @@
+# Yerli yaddaş: şəxsi məlumat (tələbə tarixçəsi, rubrika bankı, üslub). Heç vaxt commit edilmir.
+yaddas/
+*.xlsx
+*.xls
+*.csv
