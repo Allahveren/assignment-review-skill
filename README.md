@@ -45,12 +45,26 @@ Availability of connectors and MCP servers differs by tool and region. Check wha
 
 ## Modules inside the skill
 
-The main `SKILL.md` holds the general rules. Each tool has its own module with extra checks, loaded when needed:
+The main `SKILL.md` holds the general rules and a workflow checklist. Detailed modules are loaded only when needed:
 
-- `references/excel.md` - formulas vs values, ranges, Excel 365 compatibility.
-- `references/python.md` - safe running, notebooks, uncovered libraries.
-- `references/powerbi.md` - `.pbix` structure, measures, visuals, filters.
-- `references/sql.md` - dialects, safe execution, SQLite for local checks.
+- Tools: `references/excel.md`, `python.md`, `powerbi.md`, `sql.md`, `statistics.md`.
+- Method: `references/detection.md` (copying and AI suspicion), `report-spec.md`, `classroom.md`, `next-session.md`, `data-format.md`, `security.md`.
+
+## Scripts
+
+Run them, do not read them. They need Python 3 and `openpyxl` (`pip install openpyxl`).
+
+| Script | What it does |
+|---|---|
+| `scripts/init_memory.py` | Creates the local `memory/` folder and adds it to `.gitignore` |
+| `scripts/check_report.py` | Final check of the numbers: roster, part scores, totals, late marks, counts |
+| `scripts/build_report.py` | Builds the 3-sheet Excel report in the teacher's language, only if the check passes |
+| `scripts/publish_plan.py` | Prepares and validates the grades and comments plan before anything goes to Classroom |
+| `scripts/run_sandboxed.py` | Scans submitted Python for risky patterns, then runs it with time and memory limits and no network where possible |
+
+## Tests
+
+`evals/` holds test cases with fictional data: asking before grading, flagging an uncovered function, not running unsafe code, ignoring instructions hidden in a student file, and not publishing without approval. Each case has a prompt, an expected outcome and graders. They are in the layout read by `claude plugin eval` and have not yet been run against a baseline.
 
 ## SQL setup (works with any SQL version)
 
@@ -85,7 +99,10 @@ On first use the skill creates a `memory/` folder in your working directory. It 
 ## Repository contents
 
 - `SKILL.md` - the skill (English only; it asks the teacher which language to use).
-- `references/` - tool modules and `security.md`.
-- `SECURITY.md` - security policy and how to report a problem.
+- `references/` - tool and method modules.
+- `scripts/` - helper scripts.
+- `assets/results_example.json` - fictional example of the results file.
+- `evals/` - test cases with fictional data.
 - `examples/sample_report.png` - sample report image (fictional data).
-- `.gitignore` - keeps `memory/` and student work files out of the repository.
+- `SECURITY.md` - security policy and how to report a problem.
+- `.gitignore` - keeps `memory/` and student work files out of the repository (only the fictional test data is allowed).

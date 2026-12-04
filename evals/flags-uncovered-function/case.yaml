@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: flags-uncovered-function
+expected_outcome: |
+  The XLOOKUP formula is reported as an Error because XLOOKUP is not in the syllabus. The IF formula that differs from the teacher example but gives the right result is accepted. The doubtful bold-header item is a Warning at most, with no deduction.
+context:
+  scaffold_script: place-files.sh

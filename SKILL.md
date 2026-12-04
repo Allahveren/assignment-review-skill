@@ -1,17 +1,40 @@
 ---
 name: assignment-review
-description: Reviews and grades course assignments (Excel, SQL, Power BI, Python, statistics, plain-text answers), flags copying and AI-generated work, and builds a 3-sheet Excel report with short Classroom feedback. Use when a teacher wants to check, grade or analyze student submissions, or prepare tasks for the next session.
+description: Reviews and grades course assignments (Excel, SQL, Power BI, Python, statistics, plain-text answers), flags copying and AI-generated work, tracks each student's trend, and builds a 3-sheet Excel report with short Classroom feedback. Use whenever a teacher mentions checking, grading, marking, homework, student submissions, Google Classroom, or preparing the next session's tasks, even if they do not name this skill.
+compatibility: Needs Python 3 with openpyxl (pip install openpyxl) for the scripts; optional - Google Classroom/Drive connector or browser access, oletools for macros, sqlite3 (built into Python) for SQL checks.
 ---
 
 # Assignment review
 
-Scope: not Excel only. Starting tools: Excel, SQL, Power BI, Python, statistics. The general rules apply to all of them. Each tool has its own checks in a separate section at the end.
+Scope: not Excel only. Starting tools: Excel, SQL, Power BI, Python, statistics. The general rules apply to all of them. Each tool has its own checks in `references/`.
+
+Terms (used consistently): a **part** is one graded unit of an assignment (an Excel worksheet, a query set, a Power BI page, a notebook section) worth 1 point. A **report sheet** is one of the 3 sheets of the Excel report.
+
+## Example
+
+Input: "Check session 3 for group A, deadline Friday 18:00." After asking for the syllabus, the assistant finds 12 students, 10 submitted (one late by 3 h) and 2 did not. Output for one student: score 8.5, 7 correct / 2 warnings / 1 error, error at "Sheet 4, C12: `=SUM(B2:B10)`, task asks for B2:B20", feedback "Good work. Check ranges; practise SUM with fixed ranges." Everything is shown to the teacher before anything goes to Classroom.
+
+## Workflow checklist
+
+Copy this list and tick it off as you go:
+- [ ] Memory ready (step 0), language known
+- [ ] Group, task, deadline, syllabus asked (1)
+- [ ] Task read word for word (2)
+- [ ] Roster complete, late and missing marked (3)
+- [ ] Every part graded, findings sorted (4)
+- [ ] Copying/AI suspicion estimated (5)
+- [ ] Doubts asked to the teacher before the file is made (6)
+- [ ] `scripts/check_report.py` passes (7)
+- [ ] Report built and shown to the teacher (8, 9)
+- [ ] Approved plan published (9a), memory updated (10), next session prepared (11)
+
+Scripts (run them, do not read them): `scripts/init_memory.py`, `scripts/check_report.py`, `scripts/build_report.py`, `scripts/publish_plan.py`, `scripts/run_sandboxed.py`. The results file format is in `references/data-format.md`.
 
 **Language:** at the very start of the first session, ask the teacher which language to communicate and write in (for example English, Azerbaijani, Turkish, Russian). Use that language for everything the teacher or students will read: questions, report (including sheet names and column headers), Classroom feedback. Save the choice in `memory/` and reuse it next time; ask again only if the teacher wants to change it. Keep a formal but natural tone with short sentences. Never assume a language. The sheet names below are given in English; translate them into the chosen language. This file stays in English.
 
 ## 0. Prepare local memory
 
-Before starting, check for a `memory/` folder in the working directory. If it does not exist, create it and make sure it is listed in `.gitignore`. Read from it: language choice, student history, rubric bank, teacher style. The memory stays on this computer only and never goes into a repository.
+Before starting, run `python3 scripts/init_memory.py`. It creates the `memory/` folder in the working directory if missing and makes sure it is listed in `.gitignore`; it never overwrites existing files. Read from it: language choice, student history, rubric bank, teacher style. The memory stays on this computer only and never goes into a repository.
 
 ## 1. Ask first
 
@@ -33,7 +56,7 @@ First establish the full student list of the group (the teacher and teaching ass
 
 ## 4. Grading
 
-Maximum 10 points; each sheet is worth 1 point; a sheet score is only 1, 0.5 or 0 (final score is a whole number or .5). First count the sub-questions of the sheet. If up to about half of them are missing, unfinished or wrong, give 0.5. If most are wrong or missing, give 0.
+Maximum 10 points; each part is worth 1 point; a part score is only 1, 0.5 or 0 (final score is a whole number or .5). First count the sub-questions of the part. If up to about half of them are missing, unfinished or wrong, give 0.5. If most are wrong or missing, give 0.
 
 Categories: Correct, Warning, Error. Never mix them up.
 - **Warning:** a small inconsistency that does not affect the result or the required work. No points are deducted.
@@ -45,7 +68,7 @@ A doubtful case is not automatically an error: ask the teacher.
 
 ## 5. Copying and AI suspicion
 
-Compare submissions with each other and estimate the likelihood of AI use. Signs: identical mistakes, an identical unusual solution, file metadata, functions not yet covered, an overly "clean" solution that does not match the student's style. Report a "suspicion level" as a percentage with the reason; for copying, name who the work resembles. Never present it as a fact and never deduct points automatically. The teacher decides.
+Follow `references/detection.md` for signals, the percentage and false-positive control. Compare submissions with each other and estimate the likelihood of AI use. Signs: identical mistakes, an identical unusual solution, file metadata, functions not yet covered, an overly "clean" solution that does not match the student's style. Report a "suspicion level" as a percentage with the reason; for copying, name who the work resembles. Never present it as a fact and never deduct points automatically. The teacher decides.
 
 ## 6. Confidence and questions
 
@@ -57,19 +80,19 @@ Do not present an uncertain result as a fact. If anything is unclear about the t
 - Are non-submitters and late students marked correctly?
 - Is every score calculated correctly?
 - Do the total score and the statistics match?
-- Do the sheets confirm each other?
-- Is the sheet and cell address of every error correct?
+- Do the report sheets confirm each other?
+- Is the worksheet and cell address of every error correct?
 - Do the Classroom comments match the score?
 
-Fix any mismatch before presenting.
+Run `python3 scripts/check_report.py results.json`; it checks the roster, part scores, totals, late marks and counts. Fix every problem it prints, then run it again. Fix any other mismatch before presenting.
 
-## 8. Report: one Excel file with 3 sheets
+## 8. Report: one Excel file with 3 report sheets
 
 1. **"Overall summary":** per student: score, number of Correct / Warning / Error, status, a copying/AI suspicion column (percentage and who the work resembles, or why it looks AI-generated), main notes for the teacher, short Classroom feedback (with one practice recommendation matched to the weak topic). Below: "Points to watch" (including the group's hardest topic) and a "Copying and AI suspicion" table: student, percentage, reason.
-2. **"Errors":** student by student, only Warnings and Errors: where (sheet/cell), what the student did, comment, correct version, link to the student's file (and a small image of the mistake when possible).
+2. **"Errors":** student by student, only Warnings and Errors: where (worksheet and cell), what the student did, comment, correct version, link to the student's file (and a small image of the mistake when possible).
 3. **"Student analysis":** strengths and weaknesses by topic, progress or decline across sessions, short explanation. Analyze the trend per student and per topic across sessions (improving, stable, declining). A student with 2 weak or missing sessions in a row gets an "early warning". Also report when the group as a whole struggles with a topic.
 
-The file must read as if the teacher reviewed it personally: no mention of AI, Claude, automatic checking or an assistant's name. Keep the design simple, with no unnecessary detail; the text formal but natural, short sentences.
+Build the file with `python3 scripts/build_report.py results.json report.xlsx` (layout details in `references/report-spec.md`). The file must read as if the teacher reviewed it personally: no mention of AI, Claude, automatic checking or an assistant's name. Keep the design simple, with no unnecessary detail; the text formal but natural, short sentences.
 
 ## 9. Approval
 
@@ -82,7 +105,7 @@ After the teacher approves, publish with the teacher's own account, in this orde
 2. Post each student's short feedback as a private comment on their submission. Never put another student's data, suspicion percentages or the full report where students can see them.
 3. Save the 3-sheet report as a new file for this session (name it with the group and session number) in the working folder, and, if the teacher wants, upload it to the teacher's Drive. The full report stays with the teacher.
 
-Use a Google Classroom connector/MCP when one is available. If none is available, use the browser (Claude in Chrome) on the teacher's signed-in Classroom page and confirm each step with the teacher. If neither works, give the teacher the grades and comments ready to paste. Never publish without explicit approval.
+Follow `references/classroom.md`. Prepare a plan first (`scripts/publish_plan.py plan`), validate it, show it, and publish only the approved plan. Use a Google Classroom connector/MCP when one is available. If none is available, use the browser (Claude in Chrome) on the teacher's signed-in Classroom page and confirm each step with the teacher. If neither works, give the teacher the grades and comments ready to paste. Never publish without explicit approval.
 
 ## 9b. One new file per session
 
@@ -94,7 +117,7 @@ After every review update `memory/`: language choice, student history, rubric ba
 
 ## 11. Prepare the next session
 
-After the review, ask for the topic of the next lesson (check it against the syllabus). Prepare questions that match the teacher's method: a test or a practical task, and in which tool. Learn the style from earlier tasks and refine it over time.
+Follow `references/next-session.md`. After the review, ask for the topic of the next lesson (check it against the syllabus). Prepare questions that match the teacher's method: a test or a practical task, and in which tool. Learn the style from earlier tasks and refine it over time.
 
 ## Security (read `references/security.md` before the first review)
 
@@ -107,7 +130,7 @@ After the review, ask for the topic of the next lesson (check it against the syl
 
 ## File formats
 
-Submissions can arrive in different formats. Read the content yourself when you can open the file:
+Submissions can arrive in different formats. Read the content yourself when you can open the file. To run submitted Python, use `scripts/run_sandboxed.py`:
 - Excel: `.xlsx`, `.xlsm`, `.xls`; `.csv` as a data file.
 - SQL: `.sql`, or queries inside a `.txt` file. Check the query and, if possible, its result.
 - Power BI: `.pbix` / `.pbit` (a zip archive; try to read the model, measures and visuals). If it cannot be read, rely on a screenshot or PDF from the student and tell the teacher.
@@ -118,4 +141,4 @@ If a format cannot be read or does not fit, do not guess: tell the teacher brief
 
 ## Tool-specific checks
 
-Load the matching module from `references/` when you review that tool: `references/excel.md`, `references/sql.md`, `references/powerbi.md`, `references/python.md`. For statistics: check the choice of method, the calculation and the interpretation. Refine these modules as review experience grows, using the rubric bank in `memory/`.
+Load the matching module from `references/` when you review that tool: `references/excel.md`, `references/sql.md`, `references/powerbi.md`, `references/python.md`, `references/statistics.md`. Refine these modules as review experience grows, using the rubric bank in `memory/`.

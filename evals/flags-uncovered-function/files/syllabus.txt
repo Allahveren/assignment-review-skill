@@ -1,0 +1,2 @@
+Covered so far: SUM, AVERAGE, IF, VLOOKUP, absolute references.
+Not covered yet: XLOOKUP, dynamic arrays, LET.

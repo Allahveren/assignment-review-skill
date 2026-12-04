@@ -1,0 +1,5 @@
+cell,formula,result,expected
+B2,"=SUM(A1:A5)",15,15
+D5,"=IF(C5>=50;""Pass"";""Fail"")",Pass,Pass
+E2,"=XLOOKUP(A2;G:G;H:H)",42,42
+A1,header not bold,,

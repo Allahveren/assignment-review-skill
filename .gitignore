@@ -14,3 +14,7 @@ memory/
 *.ipynb
 *.zip
 *.pdf
+
+# Fictional sample data used by the tests may be committed
+!evals/**
+!assets/results_example.json

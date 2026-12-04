@@ -1,0 +1,25 @@
+# Results file and memory format
+
+Contents: results.json layout, memory/ files, status values.
+
+## results.json (input of `scripts/check_report.py`, `scripts/build_report.py`, `scripts/publish_plan.py`)
+
+An example with fictional students is in `assets/results_example.json`. Fields:
+
+- `max_points`: usually 10.
+- `roster`: the full list of students of the group (everyone must appear in `students`).
+- `labels`: every sheet name, column header and status word in the teacher's language (copy the English keys from the example and translate the values).
+- `students[]`: `name`, `part_scores` (each 0, 0.5 or 1), `score` (their sum), `correct`, `warning`, `error` (counts), `status` (`checked`, `late`, `not_submitted`), `late_by` (required when late), `feedback` (short Classroom comment), `notes`, `issues[]`, `suspicion` (`percent`, `reason`), `analysis` (`strong`, `weak`, `history`, `trend`, `early_warning`).
+- `issues[]`: `type` (`warning` or `error`), `where` (worksheet and cell, query number, page or cell number), `what`, `comment`, `correct_version`, `link`.
+- `points_to_watch`: list of short lines (include the group's hardest topic).
+
+Terms used everywhere: a **part** is one graded unit of the assignment (an Excel worksheet, a query set, a Power BI page, a notebook section) worth 1 point; a **report sheet** is one of the 3 sheets of the Excel report.
+
+## memory/ (local only, created by `scripts/init_memory.py`)
+
+- `settings.json`: `language`, `sql_dialect`, `ai_service_approved`, `code_execution_approved`.
+- `students.json`: group, then student, then a list of session records (`session`, `score`, `status`, `weak_topics`).
+- `rubric_bank.json`: per task, the expected answers and accepted alternatives (add an alternative whenever the teacher accepts one).
+- `teacher_style.json`: feedback tone, preferred question types, notes learned from earlier tasks.
+
+Update these after every review. Never copy student files into `memory/`.
