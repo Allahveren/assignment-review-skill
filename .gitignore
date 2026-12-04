@@ -1,5 +1,5 @@
 # Yerli yaddaş: şəxsi məlumat (tələbə tarixçəsi, rubrika bankı, üslub). Heç vaxt commit edilmir.
-yaddas/
+memory/
 
 # Tələbə işləri və hesabatlar (heç vaxt repo-ya düşməməlidir)
 *.xlsx

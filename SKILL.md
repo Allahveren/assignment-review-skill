@@ -7,11 +7,11 @@ description: Reviews and grades course assignments (Excel, SQL, Power BI, Python
 
 Scope: not Excel only. Starting tools: Excel, SQL, Power BI, Python, statistics. The general rules apply to all of them. Each tool has its own checks in a separate section at the end.
 
-**Language:** at the very start of the first session, ask the teacher which language to communicate and write in (for example Azerbaijani, English, Turkish, Russian). Use that language for everything the teacher or students will read: questions, report (including sheet names and column headers), Classroom feedback. Save the choice in `yaddas/` and reuse it next time; ask again only if the teacher wants to change it. Keep a formal but natural tone with short sentences. Never assume a language. The sheet names below are given in English with the Azerbaijani names in brackets; translate them into the chosen language. This file stays in English.
+**Language:** at the very start of the first session, ask the teacher which language to communicate and write in (for example English, Azerbaijani, Turkish, Russian). Use that language for everything the teacher or students will read: questions, report (including sheet names and column headers), Classroom feedback. Save the choice in `memory/` and reuse it next time; ask again only if the teacher wants to change it. Keep a formal but natural tone with short sentences. Never assume a language. The sheet names below are given in English; translate them into the chosen language. This file stays in English.
 
 ## 0. Prepare local memory
 
-Before starting, check for a `yaddas/` folder in the working directory. If it does not exist, create it and make sure it is listed in `.gitignore`. Read from it: language choice, student history, rubric bank, teacher style. The memory stays on this computer only and never goes into a repository.
+Before starting, check for a `memory/` folder in the working directory. If it does not exist, create it and make sure it is listed in `.gitignore`. Read from it: language choice, student history, rubric bank, teacher style. The memory stays on this computer only and never goes into a repository.
 
 ## 1. Ask first
 
@@ -65,9 +65,9 @@ Fix any mismatch before presenting.
 
 ## 8. Report: one Excel file with 3 sheets
 
-1. **"Overall summary" (az: "Ümumi icmal"):** per student: score, number of Correct / Warning / Error, status, main notes for the teacher, short Classroom feedback (with one practice recommendation matched to the weak topic). Below: "Points to watch" (including the group's hardest topic) and a "Copying and AI suspicion" table: student, percentage, reason.
-2. **"Errors" (az: "Səhvlər"):** student by student, only Warnings and Errors: where (sheet/cell), what the student did, comment, correct version, link to the student's file (and a small image of the mistake when possible).
-3. **"Student analysis" (az: "Tələbə analizi"):** strengths and weaknesses by topic, progress or decline across sessions, short explanation. A student with 2 weak or missing sessions in a row gets an "early warning".
+1. **"Overall summary":** per student: score, number of Correct / Warning / Error, status, a copying/AI suspicion column (percentage and who the work resembles, or why it looks AI-generated), main notes for the teacher, short Classroom feedback (with one practice recommendation matched to the weak topic). Below: "Points to watch" (including the group's hardest topic) and a "Copying and AI suspicion" table: student, percentage, reason.
+2. **"Errors":** student by student, only Warnings and Errors: where (sheet/cell), what the student did, comment, correct version, link to the student's file (and a small image of the mistake when possible).
+3. **"Student analysis":** strengths and weaknesses by topic, progress or decline across sessions, short explanation. A student with 2 weak or missing sessions in a row gets an "early warning".
 
 The file must read as if the teacher reviewed it personally: no mention of AI, Claude, automatic checking or an assistant's name. Keep the design simple, with no unnecessary detail; the text formal but natural, short sentences.
 
@@ -77,7 +77,7 @@ Scores, feedback and the summary are shown to the teacher first. Nothing is publ
 
 ## 10. Update memory
 
-After every review update `yaddas/`: language choice, student history, rubric bank (expected answers and accepted alternatives), teacher style. Personal data never goes into the repository.
+After every review update `memory/`: language choice, student history, rubric bank (expected answers and accepted alternatives), teacher style. Personal data never goes into the repository.
 
 ## 11. Prepare the next session
 
@@ -102,4 +102,4 @@ If a format cannot be read or does not fit, do not guess: tell the teacher brief
 - **Python:** result of the code, libraries/methods not yet covered, readability.
 - **Statistics:** correct choice of method, correct calculation and interpretation.
 
-These sections are refined as review experience grows, using the rubric bank in `yaddas/`.
+These sections are refined as review experience grows, using the rubric bank in `memory/`.

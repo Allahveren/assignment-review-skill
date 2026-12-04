@@ -1,7 +1,5 @@
 # assignment-review-skill
 
-[Azərbaycan dilində](README.az.md)
-
 A skill that reviews course assignments. Starting tools: Excel, SQL, Power BI, Python, statistics. It is not tied to any teacher, group or Drive, and works the same for everyone.
 
 ## What it does
@@ -15,9 +13,8 @@ A skill that reviews course assignments. Starting tools: Excel, SQL, Power BI, P
 ## Files
 
 - `SKILL.md` - the skill (English only, read by the AI). The skill asks the teacher which language to use and saves the choice locally.
-- `docs/RULES.az.md` - the same rules in Azerbaijani, for people. Not read by the skill.
-- `examples/` - sample screenshots with 6 fictional students for each tool, in English and Azerbaijani.
-- `.gitignore` - keeps the local `yaddas/` folder and all student work files out of the repository.
+- `examples/sample_report.png` - one sample image of the 3-sheet report (6 fictional students), including copying and AI suspicion.
+- `.gitignore` - keeps the local `memory/` folder and all student work files out of the repository.
 
 ## Install
 
@@ -25,16 +22,10 @@ Put `SKILL.md` into your tool's skills folder as `assignment-review/SKILL.md` (f
 
 ## Memory
 
-On first use the skill creates a `yaddas/` folder in your working directory: student history, rubric bank, teacher style. It stays on your computer and is git-ignored. Never commit student names, scores, emails or file links.
+On first use the skill creates a `memory/` folder in your working directory: student history, rubric bank, teacher style. It stays on your computer and is git-ignored. Never commit student names, scores, emails or file links.
 
-## Examples (fictional students)
+## Example (fictional students)
 
-Overall summary sheet, 6 students per tool:
+The 3 report sheets: overall summary with copying/AI suspicion, errors, student analysis. The content is not tied to a single tool.
 
-| Excel | SQL |
-|---|---|
-| ![Excel](examples/sample_excel_en.png) | ![SQL](examples/sample_sql_en.png) |
-
-| Power BI | Python |
-|---|---|
-| ![Power BI](examples/sample_powerbi_en.png) | ![Python](examples/sample_python_en.png) |
+![Sample report](examples/sample_report.png)
