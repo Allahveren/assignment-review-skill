@@ -1,31 +1,86 @@
 # assignment-review-skill
 
-A skill that reviews course assignments. Starting tools: Excel, SQL, Power BI, Python, statistics. It is not tied to any teacher, group or Drive, and works the same for everyone.
+A skill that reviews course assignments for teachers. Starting tools: Excel, SQL, Power BI, Python, statistics. It is not tied to any teacher, group or Drive, and works the same for everyone.
+
+![Sample report](examples/sample_report.png)
+
+*Sample report with fictional students: overall summary with copying/AI suspicion, errors, student analysis.*
 
 ## What it does
 
-- Asks for the group, task number, deadline and syllabus before every review.
-- Grades out of 10 (each sheet 1 / 0.5 / 0) and sorts findings into Correct, Warning and Error.
-- Marks late and missing submissions, and estimates copying and AI-use suspicion (never an automatic deduction).
-- Builds a 3-sheet Excel report with short Classroom feedback. Nothing is published without the teacher's approval.
-- Prepares questions for the next session.
+1. **Asks first.** Language, group, task/session number, deadline and syllabus, before every review. It never assumes "the latest task" and never assumes a topic was covered.
+2. **Builds the student list.** Submitted, late (marked LATE with the delay) and not submitted (score 0).
+3. **Grades.** Max 10 points, each sheet 1 / 0.5 / 0. Findings are sorted into Correct, Warning (no deduction) and Error. Alternative solutions that meet the task and use covered topics are accepted. Doubtful cases are asked, not decided.
+4. **Checks copying and AI use.** Submissions are compared with each other and with the student's earlier work. Signals: identical mistakes, identical unusual solutions, file metadata, functions not yet covered, a solution that is too clean for the student's level. The result is a suspicion percentage with the reason and who the work resembles. It is never presented as fact and never lowers a score automatically. The teacher decides.
+5. **Analyzes each student's trend.** Per student and per topic across sessions: improving, stable or declining, with strong and weak topics. Group-level hard topics are reported too.
+6. **Early warning.** A student with 2 weak or missing sessions in a row is flagged in the report, so the teacher can step in early.
+7. **Reports.** One Excel file with 3 sheets: Overall summary, Errors, Student analysis. Short feedback per student, with a practice recommendation for the weak topic.
+8. **Prepares the next session.** Asks the next lesson's topic, checks it against the syllabus and prepares test or practical questions in the teacher's style.
 
-## Files
+## Google Classroom workflow (automation)
 
-- `SKILL.md` - the skill (English only, read by the AI). The skill asks the teacher which language to use and saves the choice locally.
-- `examples/sample_report.png` - one sample image of the 3-sheet report (6 fictional students), including copying and AI suspicion.
-- `.gitignore` - keeps the local `memory/` folder and all student work files out of the repository.
+The skill is built to work with Google Classroom:
+
+1. The skill reads the assignment and the student submissions from Classroom.
+2. It reviews them and shows grades, comments and the report to the teacher.
+3. **Only after the teacher approves**, it does the grading itself: enters each grade and writes each short comment as a private comment on the student's submission.
+4. In every session it creates a new report file (never overwrites the old one) and, if the teacher wants, adds the Excel report to the teacher's Drive.
+
+The full report, suspicion percentages and other students' data are never shown to students. Without approval nothing is published.
+
+## What you need (MCP servers and extensions)
+
+Not every item is required. The skill degrades gracefully: when a tool is missing, it asks the teacher or gives results ready to paste.
+
+| Need | Used for | Notes |
+|---|---|---|
+| Google Classroom connector / MCP | Read submissions, enter grades, post comments | Use whichever Classroom connector is available to you. If none, use the browser extension below. |
+| Google Drive connector / MCP | Read student files, save the session report | Optional if files are available locally. |
+| Claude in Chrome (browser extension) | Work in the teacher's signed-in Classroom page when no connector exists | Needs the teacher's confirmation for each step. |
+| File reading for Excel / CSV / Python | Read formulas and values | Python with `openpyxl`, `pandas`. No MCP needed. |
+| Power BI modeling MCP (for example Microsoft's, if available) | Read the data model, relationships and DAX of `.pbix` files | Optional. Without it the skill uses file contents and screenshots. |
+| SQL access (see below) | Run student queries and compare results | SQLite needs nothing extra. |
+
+Availability of connectors and MCP servers differs by tool and region. Check what your setup offers.
+
+## Modules inside the skill
+
+The main `SKILL.md` holds the general rules. Each tool has its own module with extra checks, loaded when needed:
+
+- `references/excel.md` - formulas vs values, ranges, Excel 365 compatibility.
+- `references/python.md` - safe running, notebooks, uncovered libraries.
+- `references/powerbi.md` - `.pbix` structure, measures, visuals, filters.
+- `references/sql.md` - dialects, safe execution, SQLite for local checks.
+
+## SQL setup (works with any SQL version)
+
+The skill asks which dialect and version the course uses and remembers the answer. Valid syntax for that dialect is accepted.
+
+| Dialect | What is needed |
+|---|---|
+| SQLite | Nothing. Python's built-in `sqlite3` is enough. Recommended for local checking: load the course data into a local file and run queries read-only. |
+| MySQL / MariaDB | Host, port, database, a read-only user; a client or driver (for example `mysql` CLI or a Python driver). |
+| PostgreSQL | Host, port, database, a read-only user; `psql` or a Python driver. |
+| SQL Server | Server, database, a read-only login; the ODBC driver. |
+| Oracle | Service name, a read-only user; the Oracle client or driver. |
+
+Rules: use a read-only account or a disposable copy; never run submitted `DROP`, `DELETE`, `UPDATE`, `ALTER` or `TRUNCATE` on a real database; never store credentials in the repository.
+
+## File formats
+
+Excel (`.xlsx`, `.xlsm`, `.xls`, `.csv`), SQL (`.sql` or queries in `.txt`), Power BI (`.pbix`, `.pbit`), Python (`.py`, `.ipynb`), plain text (`.txt`). If a file cannot be read, the skill tells the teacher instead of guessing.
 
 ## Install
 
-Put `SKILL.md` into your tool's skills folder as `assignment-review/SKILL.md` (for Claude Code: `~/.claude/skills/assignment-review/`).
+Copy the whole skill folder (`SKILL.md` and `references/`) into your tool's skills folder as `assignment-review/` (for Claude Code: `~/.claude/skills/assignment-review/`).
 
 ## Memory
 
-On first use the skill creates a `memory/` folder in your working directory: student history, rubric bank, teacher style. It stays on your computer and is git-ignored. Never commit student names, scores, emails or file links.
+On first use the skill creates a `memory/` folder in your working directory. It holds the chosen language, student history, rubric bank (expected answers and accepted alternatives) and the teacher's style, and is updated after every review. It stays on your computer and is git-ignored. Never commit student names, scores, emails or file links.
 
-## Example (fictional students)
+## Repository contents
 
-The 3 report sheets: overall summary with copying/AI suspicion, errors, student analysis. The content is not tied to a single tool.
-
-![Sample report](examples/sample_report.png)
+- `SKILL.md` - the skill (English only; it asks the teacher which language to use).
+- `references/` - tool modules.
+- `examples/sample_report.png` - sample report image (fictional data).
+- `.gitignore` - keeps `memory/` and student work files out of the repository.

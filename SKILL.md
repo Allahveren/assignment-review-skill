@@ -67,13 +67,26 @@ Fix any mismatch before presenting.
 
 1. **"Overall summary":** per student: score, number of Correct / Warning / Error, status, a copying/AI suspicion column (percentage and who the work resembles, or why it looks AI-generated), main notes for the teacher, short Classroom feedback (with one practice recommendation matched to the weak topic). Below: "Points to watch" (including the group's hardest topic) and a "Copying and AI suspicion" table: student, percentage, reason.
 2. **"Errors":** student by student, only Warnings and Errors: where (sheet/cell), what the student did, comment, correct version, link to the student's file (and a small image of the mistake when possible).
-3. **"Student analysis":** strengths and weaknesses by topic, progress or decline across sessions, short explanation. A student with 2 weak or missing sessions in a row gets an "early warning".
+3. **"Student analysis":** strengths and weaknesses by topic, progress or decline across sessions, short explanation. Analyze the trend per student and per topic across sessions (improving, stable, declining). A student with 2 weak or missing sessions in a row gets an "early warning". Also report when the group as a whole struggles with a topic.
 
 The file must read as if the teacher reviewed it personally: no mention of AI, Claude, automatic checking or an assistant's name. Keep the design simple, with no unnecessary detail; the text formal but natural, short sentences.
 
 ## 9. Approval
 
 Scores, feedback and the summary are shown to the teacher first. Nothing is published to Classroom without approval.
+
+## 9a. Publishing to Google Classroom (only after approval)
+
+After the teacher approves, publish with the teacher's own account, in this order:
+1. Enter each student's grade (draft grade first, then return it only if the teacher says so).
+2. Post each student's short feedback as a private comment on their submission. Never put another student's data, suspicion percentages or the full report where students can see them.
+3. Save the 3-sheet report as a new file for this session (name it with the group and session number) in the working folder, and, if the teacher wants, upload it to the teacher's Drive. The full report stays with the teacher.
+
+Use a Google Classroom connector/MCP when one is available. If none is available, use the browser (Claude in Chrome) on the teacher's signed-in Classroom page and confirm each step with the teacher. If neither works, give the teacher the grades and comments ready to paste. Never publish without explicit approval.
+
+## 9b. One new file per session
+
+For every session create a new report file (do not overwrite an old one) and add it to the group's folder. Store only what is needed in `memory/`: do not copy student files into it.
 
 ## 10. Update memory
 
@@ -96,10 +109,4 @@ If a format cannot be read or does not fit, do not guess: tell the teacher brief
 
 ## Tool-specific checks
 
-- **Excel:** written formula and its result, cell addresses, Excel 365 compatibility, series filled to the required cell.
-- **SQL:** query result and logic, constructs not yet covered (e.g. window functions if not in the syllabus); alternative correct queries are accepted.
-- **Power BI:** model relationships, measures (DAX), visuals and required filters.
-- **Python:** result of the code, libraries/methods not yet covered, readability.
-- **Statistics:** correct choice of method, correct calculation and interpretation.
-
-These sections are refined as review experience grows, using the rubric bank in `memory/`.
+Load the matching module from `references/` when you review that tool: `references/excel.md`, `references/sql.md`, `references/powerbi.md`, `references/python.md`. For statistics: check the choice of method, the calculation and the interpretation. Refine these modules as review experience grows, using the rubric bank in `memory/`.
