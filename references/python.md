@@ -1,6 +1,6 @@
 # Python checks
 
-- Running submitted code is allowed (teacher-approved) only in a sandbox: disposable environment, no network, time and memory limits, a copy of the data. Read the code first and apply the stop patterns in `references/security.md`.
+- Run code only in an isolated environment, never on the teacher's real data. Do not trust code from submissions: read it before running.
 - Check output against the expected result, not only that the code runs. For notebooks, run all cells top to bottom.
 - Flag libraries, methods and syntax not covered by the syllabus as Errors; style issues (names, spacing) as Warnings.
 - Accept alternative solutions that give the correct result with covered methods.
