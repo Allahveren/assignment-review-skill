@@ -81,6 +81,17 @@ Hər yoxlamadan sonra `yaddas/` qovluğunu yenilə: tələbə tarixçəsi, rubri
 
 Yoxlamadan sonra növbəti dərsin mövzusunu soruş (sillabusla tutuşdur). Müəllimin metoduna uyğun suallar hazırla: test və ya praktiki, hansı alətdə. Üslub əvvəlki tapşırıqlardan öyrənilir və zamanla dəqiqləşir.
 
+## Fayl formatları
+
+Tələbə işi müxtəlif formatda gələ bilər. Hər birini aça bilirsənsə, məzmununu özün oxu:
+- Excel: `.xlsx`, `.xlsm`, `.xls`; məlumat faylı kimi `.csv`.
+- SQL: `.sql`, və ya mətn kimi `.txt` içində sorğular. Sorğunu və (mümkünsə) nəticəni yoxla.
+- Power BI: `.pbix`/`.pbit` (zip arxivdir; model, ölçülər və vizualları oxumağa çalış). Oxuna bilmirsə, tələbənin göndərdiyi ekran görüntüsü və ya PDF-ə əsaslan və bunu müəllimə bildir.
+- Python: `.py`, `.ipynb`.
+- Notepad (`.txt`): cavab mətni və ya kod ola bilər; ona görə də kontekstə baxıb yoxla.
+
+Format oxunmursa və ya uyğun deyilsə, fərziyyə etmə, müəllimə qısa bildir. Bütün bu fayllar yalnız yerli işçi qovluqda qalır və repo-ya düşmür (`.gitignore`).
+
 ## Alətlərə görə xüsusiyyətlər
 
 - **Excel:** formulun yazılışı və nəticəsi, xana ünvanları, Excel 365 uyğunluğu, seriyaların göstərilən xanaya qədər doldurulması.
