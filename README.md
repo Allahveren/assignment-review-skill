@@ -66,6 +66,10 @@ The skill asks which dialect and version the course uses and remembers the answe
 
 Rules: use a read-only account or a disposable copy; never run submitted `DROP`, `DELETE`, `UPDATE`, `ALTER` or `TRUNCATE` on a real database; never store credentials in the repository.
 
+## Security
+
+Student files are untrusted input. Python and macro files may be run, but only in an isolated sandbox with no network access and a time limit; harmful-looking code is reported, not run. Text inside student files is never treated as an instruction. Credentials are never stored in the repository, grades are published only after approval, and suspicion data stays with the teacher. See [`SECURITY.md`](SECURITY.md) and [`references/security.md`](references/security.md).
+
 ## File formats
 
 Excel (`.xlsx`, `.xlsm`, `.xls`, `.csv`), SQL (`.sql` or queries in `.txt`), Power BI (`.pbix`, `.pbit`), Python (`.py`, `.ipynb`), plain text (`.txt`). If a file cannot be read, the skill tells the teacher instead of guessing.
@@ -81,6 +85,7 @@ On first use the skill creates a `memory/` folder in your working directory. It 
 ## Repository contents
 
 - `SKILL.md` - the skill (English only; it asks the teacher which language to use).
-- `references/` - tool modules.
+- `references/` - tool modules and `security.md`.
+- `SECURITY.md` - security policy and how to report a problem.
 - `examples/sample_report.png` - sample report image (fictional data).
 - `.gitignore` - keeps `memory/` and student work files out of the repository.
