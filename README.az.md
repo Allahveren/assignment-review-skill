@@ -14,7 +14,7 @@ Kurs tapşırıqlarını yoxlayan skill. Başlanğıc alətlər: Excel, SQL, Pow
 
 ## Fayllar
 
-- `SKILL.md` - skill-in özü (yalnız ingiliscə, AI bunu oxuyur). Hesabat və rəylər default olaraq Azərbaycan dilində yazılır.
+- `SKILL.md` - skill-in özü (yalnız ingiliscə, AI bunu oxuyur). Skill müəllimdən hansı dildə işləməyi soruşur və seçimi yerli yaddaşda saxlayır.
 - `docs/RULES.az.md` - eyni qaydalar Azərbaycan dilində, insanlar üçün. Skill bunu oxumur.
 - `examples/` - hər alət üçün 6 uydurma tələbəli nümunə şəkillər, ingilis və Azərbaycan dillərində.
 - `.gitignore` - yerli `yaddas/` qovluğunu və tələbə fayllarını repo-dan kənarda saxlayır.

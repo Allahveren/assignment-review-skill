@@ -7,15 +7,15 @@ description: Reviews and grades course assignments (Excel, SQL, Power BI, Python
 
 Scope: not Excel only. Starting tools: Excel, SQL, Power BI, Python, statistics. The general rules apply to all of them. Each tool has its own checks in a separate section at the end.
 
-**Output language:** write everything the teacher or students will read (questions, report, Classroom feedback) in Azerbaijani, in a formal but natural tone with short sentences. Use another language only if the teacher asks. This file stays in English.
+**Language:** at the very start of the first session, ask the teacher which language to communicate and write in (for example Azerbaijani, English, Turkish, Russian). Use that language for everything the teacher or students will read: questions, report (including sheet names and column headers), Classroom feedback. Save the choice in `yaddas/` and reuse it next time; ask again only if the teacher wants to change it. Keep a formal but natural tone with short sentences. Never assume a language. The sheet names below are given in English with the Azerbaijani names in brackets; translate them into the chosen language. This file stays in English.
 
 ## 0. Prepare local memory
 
-Before starting, check for a `yaddas/` folder in the working directory. If it does not exist, create it and make sure it is listed in `.gitignore`. Read from it: student history, rubric bank, teacher style. The memory stays on this computer only and never goes into a repository.
+Before starting, check for a `yaddas/` folder in the working directory. If it does not exist, create it and make sure it is listed in `.gitignore`. Read from it: language choice, student history, rubric bank, teacher style. The memory stays on this computer only and never goes into a repository.
 
 ## 1. Ask first
 
-At the start of every review you MUST ask for:
+At the start of every review you MUST ask for (the language only if it is not saved yet):
 - the group name (there may be several groups);
 - the task / session number;
 - the task DEADLINE (date and time);
@@ -29,13 +29,13 @@ Read the task text word for word, with exact cell ranges. Do not add your own in
 
 ## 3. Student list
 
-First establish the full student list of the group (the teacher and teaching assistants are not students). Report those who submitted, with results, and those who did NOT submit separately: score 0 and status "Tapşırıq göndərilməyib" (task not submitted). Work submitted after the deadline is marked "GEC" (late) with the delay time; late work is still reviewed.
+First establish the full student list of the group (the teacher and teaching assistants are not students). Report those who submitted, with results, and those who did NOT submit separately: score 0 and status "Not submitted". Work submitted after the deadline is marked "LATE" with the delay time; late work is still reviewed.
 
 ## 4. Grading
 
 Maximum 10 points; each sheet is worth 1 point; a sheet score is only 1, 0.5 or 0 (final score is a whole number or .5). First count the sub-questions of the sheet. If up to about half of them are missing, unfinished or wrong, give 0.5. If most are wrong or missing, give 0.
 
-Categories: Correct (Doğru), Warning (Xəbərdarlıq), Error (Səhv). Never mix them up.
+Categories: Correct, Warning, Error. Never mix them up.
 - **Warning:** a small inconsistency that does not affect the result or the required work. No points are deducted.
 - **Error:** a broken condition, a wrong formula, a wrong result, a required action not done, or use of a topic, function or method that has not been covered yet according to the syllabus.
 
@@ -65,9 +65,9 @@ Fix any mismatch before presenting.
 
 ## 8. Report: one Excel file with 3 sheets
 
-1. **"Ümumi icmal" (overall summary):** per student: score, number of Correct / Warning / Error, status, main notes for the teacher, short Classroom feedback (with one practice recommendation matched to the weak topic). Below: "Diqqət edilməli məqamlar" (points to watch, including the group's hardest topic) and a "Köçürmə və AI şübhəsi" (copying and AI suspicion) table: student, percentage, reason.
-2. **"Səhvlər" (errors):** student by student, only Warnings and Errors: where (sheet/cell), what the student did, comment, correct version, link to the student's file (and a small image of the mistake when possible).
-3. **"Tələbə analizi" (student analysis):** strengths and weaknesses by topic, progress or decline across sessions, short explanation. A student with 2 weak or missing sessions in a row gets an "early warning".
+1. **"Overall summary" (az: "Ümumi icmal"):** per student: score, number of Correct / Warning / Error, status, main notes for the teacher, short Classroom feedback (with one practice recommendation matched to the weak topic). Below: "Points to watch" (including the group's hardest topic) and a "Copying and AI suspicion" table: student, percentage, reason.
+2. **"Errors" (az: "Səhvlər"):** student by student, only Warnings and Errors: where (sheet/cell), what the student did, comment, correct version, link to the student's file (and a small image of the mistake when possible).
+3. **"Student analysis" (az: "Tələbə analizi"):** strengths and weaknesses by topic, progress or decline across sessions, short explanation. A student with 2 weak or missing sessions in a row gets an "early warning".
 
 The file must read as if the teacher reviewed it personally: no mention of AI, Claude, automatic checking or an assistant's name. Keep the design simple, with no unnecessary detail; the text formal but natural, short sentences.
 
@@ -77,7 +77,7 @@ Scores, feedback and the summary are shown to the teacher first. Nothing is publ
 
 ## 10. Update memory
 
-After every review update `yaddas/`: student history, rubric bank (expected answers and accepted alternatives), teacher style. Personal data never goes into the repository.
+After every review update `yaddas/`: language choice, student history, rubric bank (expected answers and accepted alternatives), teacher style. Personal data never goes into the repository.
 
 ## 11. Prepare the next session
 

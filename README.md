@@ -14,7 +14,7 @@ A skill that reviews course assignments. Starting tools: Excel, SQL, Power BI, P
 
 ## Files
 
-- `SKILL.md` - the skill (English only, read by the AI). Reports and feedback are written in Azerbaijani by default.
+- `SKILL.md` - the skill (English only, read by the AI). The skill asks the teacher which language to use and saves the choice locally.
 - `docs/RULES.az.md` - the same rules in Azerbaijani, for people. Not read by the skill.
 - `examples/` - sample screenshots with 6 fictional students for each tool, in English and Azerbaijani.
 - `.gitignore` - keeps the local `yaddas/` folder and all student work files out of the repository.
