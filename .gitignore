@@ -1,7 +1,7 @@
-# Yerli yaddaş: şəxsi məlumat (tələbə tarixçəsi, rubrika bankı, üslub). Heç vaxt commit edilmir.
+# Local memory: personal data (student history, rubric bank, style). Never commit.
 memory/
 
-# Tələbə işləri və hesabatlar (heç vaxt repo-ya düşməməlidir)
+# Student work and reports (must never go into the repo)
 *.xlsx
 *.xlsm
 *.xls
