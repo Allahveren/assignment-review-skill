@@ -6,10 +6,10 @@ Contents: results.json layout, memory/ files, status values.
 
 An example with fictional students is in `assets/results_example.json`. Fields:
 
-- `max_points`: usually 10.
+- `max_points`: the top of the teacher's scale (10, 100 or another number). `rounding_step`: optional; 0.5 for a 10-point scale, 1 for 100.
 - `roster`: the full list of students of the group (everyone must appear in `students`).
 - `labels`: every sheet name, column header and status word in the teacher's language (copy the English keys from the example and translate the values).
-- `students[]`: `name`, `part_scores` (the share earned of each part: 0, 0.5 or 1; the list has one entry per part, the same length for every student), `score` (10 times the sum of shares divided by the number of parts, rounded to the nearest 0.5), `correct`, `warning`, `error` (counts), `status` (`checked`, `late`, `not_submitted`), `late_by` (required when late), `feedback` (short Classroom comment), `notes`, `issues[]`, `suspicion` (`percent`, `reason`), `analysis` (`strong`, `weak`, `history`, `trend`, `early_warning`).
+- `students[]`: `name`, `part_scores` (the share earned of each part: 0, 0.5 or 1; the list has one entry per part, the same length for every student), `score` (`max_points` times the sum of shares divided by the number of parts, rounded to the rounding step), `correct`, `warning`, `error` (counts), `status` (`checked`, `late`, `not_submitted`), `late_by` (required when late), `feedback` (short Classroom comment), `grade_label` (optional, letter or band label if the teacher uses them), `notes`, `issues[]`, `suspicion` (`percent`, `reason`), `analysis` (`strong`, `weak`, `history`, `trend`, `early_warning`).
 - `issues[]`: `type` (`warning` or `error`), `where` (worksheet and cell, query number, page or cell number), `what`, `comment`, `correct_version`, `link`.
 - `points_to_watch`: list of short lines (include the group's hardest topic).
 
@@ -17,7 +17,7 @@ Terms used everywhere: a **part** is one graded unit of the assignment (an Excel
 
 ## memory/ (local only, created by `scripts/init_memory.py`)
 
-- `settings.json`: `language`, `sql_dialect`, `ai_service_approved`, `code_execution_approved`.
+- `settings.json`: `language`, `grading_scale` (`max_points`, `rounding_step`, optional `bands` with limits, per group or task if they differ), `sql_dialect`, `ai_service_approved`, `code_execution_approved`.
 - `decisions.json`: list of the teacher's rulings: `date`, `situation`, `decision`, `scope` (`task`, `group` or `always`). Read before asking a question; add a record after every new ruling.
 - `students.json`: group, then student, then a profile: `strong_topics`, `weak_topics`, `solution_style`, `habits` (for example submits late), and a list of session records (`session`, `score`, `status`, `weak_topics`).
 - `rubric_bank.json`: per task, the expected answers and accepted alternatives (add an alternative whenever the teacher accepts one).

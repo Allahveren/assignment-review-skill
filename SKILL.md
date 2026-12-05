@@ -38,7 +38,8 @@ Before starting, run `python3 scripts/init_memory.py`. It creates the `memory/` 
 
 ## 1. Ask first
 
-At the start of every review you MUST ask for (the language only if it is not saved yet):
+At the start of every review you MUST ask for (the language and the grading method only if they are not saved yet):
+- how the teacher grades: a 10-point scale, a 100-point scale, percentages, letter grades or another method (see step 4);
 - which tool the assignment is in (Excel, SQL, Power BI, Python, statistics or another; there may be several) and which version or dialect the course uses;
 - the group name (there may be several groups);
 - the task / session number;
@@ -57,9 +58,11 @@ First establish the full student list of the group (the teacher and teaching ass
 
 ## 4. Grading
 
-Maximum 10 points. First count the parts of the task (worksheets in Excel, questions in SQL, Python, Power BI and statistics). Each part is worth 10 / N points, where N is the number of parts: 5 parts are worth 2 points each, 10 parts 1 point, 20 parts 0.5. If the count is unclear (an intro sheet, a bonus question), ask the teacher.
+The scale is the teacher's own, asked at the very first review (and whenever an assignment uses a different one) and saved in `memory/settings.json` as `grading_scale`. Typical answers: 10 points, 100 points, percentage, letter grades or bands (for example A to F with percentage limits), pass/fail, or a rubric. The examples below use a 10-point scale; replace 10 with the maximum of the scale in use. A teacher may use different scales for different tasks: ask per task when it is not obvious, and remember the choice per group and tool. Compute everything numerically first, then convert: a percentage is score / maximum; letter grades or bands use limits the teacher gives (save them in `memory/settings.json`); never invent limits.
 
-For every part decide the share earned, only 1, 0.5 or 0, in this way: count the sub-questions of the part. If up to about half of them are missing, unfinished or wrong, give 0.5. If most are wrong or missing, give 0. The part score is that share times 10 / N. The total is rounded to the nearest 0.5, so the final score is a whole number or ends in .5 (for example 3 parts with 2.5 earned: 8.33 becomes 8.5). Record the shares in the results file; `scripts/check_report.py` computes the expected total from them.
+First count the parts of the task (worksheets in Excel, questions in SQL, Python, Power BI and statistics). Each part is worth (maximum / N) points, where N is the number of parts: on a 10-point scale 5 parts are worth 2 points each, 10 parts 1 point, 20 parts 0.5; on a 100-point scale 5 parts are worth 20 points each and 20 parts 5. If the count is unclear (an intro sheet, a bonus question), ask the teacher.
+
+For every part decide the share earned, only 1, 0.5 or 0, in this way: count the sub-questions of the part. If up to about half of them are missing, unfinished or wrong, give 0.5. If most are wrong or missing, give 0. The part score is that share times maximum / N. The total is rounded to a step: 0.5 on a 10-point scale (so the final score is a whole number or ends in .5; for example 3 parts with 2.5 earned: 8.33 becomes 8.5) and 1 on a 100-point scale, unless the teacher prefers another step (`rounding_step` in the results file). If the teacher uses letters or bands, show the numeric score and the label together. Record the shares in the results file; `scripts/check_report.py` computes the expected total from them.
 
 Categories: Correct, Warning, Error. Never mix them up.
 - **Warning:** a small inconsistency that does not affect the result or the required work. No points are deducted.
