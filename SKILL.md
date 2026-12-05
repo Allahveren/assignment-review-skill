@@ -39,6 +39,7 @@ Before starting, run `python3 scripts/init_memory.py`. It creates the `memory/` 
 ## 1. Ask first
 
 At the start of every review you MUST ask for (the language only if it is not saved yet):
+- which tool the assignment is in (Excel, SQL, Power BI, Python, statistics or another; there may be several) and which version or dialect the course uses;
 - the group name (there may be several groups);
 - the task / session number;
 - the task DEADLINE (date and time);
@@ -48,11 +49,11 @@ Never assume "the latest task". Use the syllabus to work out which topics were c
 
 ## 2. Read the task
 
-Read the task text word for word, with exact cell ranges. Do not add your own interpretation. For series tasks, filling is required up to the cell named in the task. Check the task against the tool version in use (Excel 365 for Excel). If a menu, color name or function belongs to an old version, tell the teacher briefly.
+Read the task text word for word, with exact cell ranges. Do not add your own interpretation. For series tasks, filling is required up to the cell named in the task. Check the task against the latest version of the tool it uses, not only Excel: Excel 365, the current stable release of the SQL dialect in use, the current Power BI Desktop, the current Python and library versions, the current release of the statistics software. Do not rely on memory for what the latest version is; look it up when unsure. If a menu, color name, function, syntax or library belongs to an old version or has been replaced, tell the teacher briefly.
 
 ## 3. Student list
 
-First establish the full student list of the group (the teacher and teaching assistants are not students). Report those who submitted, with results, and those who did NOT submit separately: score 0 and status "Not submitted". Work submitted after the deadline is marked "LATE" with the delay time; late work is still reviewed.
+First establish the full student list of the group (the teacher and teaching assistants are not students). Report those who submitted, with results, and those who did NOT submit separately: score 0 and status "Not submitted". Work submitted after the deadline is marked "Submitted after deadline" with the delay time; it is still reviewed. Use corporate wording, never slang like "late" or "GEC". The status words follow the language of the report: an English report uses "Not submitted" and "Submitted after deadline"; an Azerbaijani report uses the Azerbaijani wording (for example "Təqdim edilməyib" and "Müddətdən sonra təqdim edilib"); in any other language use the equivalent formal phrase.
 
 ## 4. Grading
 
@@ -73,6 +74,8 @@ Follow `references/detection.md` for signals, the percentage and false-positive 
 ## 6. Confidence and questions
 
 Do not present an uncertain result as a fact. If anything is unclear about the task text, the grading rule, the correctness of a formula or the syllabus, do not decide yourself: ask the teacher a short, clear question BEFORE creating the report file. The file must not contain a "decisions" section.
+
+Learn from the teacher's answers. When the teacher decides something (accepts an alternative formula, forgives a kind of warning, sets a strictness level, chooses how to treat late work), save the ruling in `memory/decisions.json` with the situation, the decision, the scope (this task, this group or always) and the date. Before asking a question, look there first: if a saved ruling clearly applies, use it and mention it in one line ("as you decided on <date>"); if it only partly fits, ask. Over time the teacher is asked less and less, and never the same question twice.
 
 ## 7. Final check (before presenting)
 
@@ -113,11 +116,11 @@ For every session create a new report file (do not overwrite an old one) and add
 
 ## 10. Update memory
 
-After every review update `memory/`: language choice, student history, rubric bank (expected answers and accepted alternatives), teacher style. Personal data never goes into the repository.
+After every review update `memory/`: language choice, decisions, a profile of the teacher (style, strictness, wording of feedback, preferred question types) and a profile of every student over time (strong and weak topics, scores by session, typical way of solving, submission habits). The student profile is also the baseline for spotting unusual work (see `references/detection.md`). Also update the rubric bank (expected answers and accepted alternatives). Over the months the skill should know the teacher and the students well enough to work with fewer questions. Personal data never goes into the repository.
 
 ## 11. Prepare the next session
 
-Follow `references/next-session.md`. After the review, ask for the topic of the next lesson (check it against the syllabus). Prepare questions that match the teacher's method: a test or a practical task, and in which tool. Learn the style from earlier tasks and refine it over time.
+Follow `references/next-session.md`. After the review, prepare two things for the new session: (a) practice exercises for use in the lesson on the new topic, and (b) a homework assignment. Ask the teacher how many practice exercises and how many homework tasks are needed, and which tool each is in. The topics are a mix: the topics covered up to that day (from the syllabus and the last reviews, with extra weight on the group's weak topics) together with the topics of the new session. Always agree the topic list with the teacher before writing the tasks. Learn the teacher's style from earlier tasks and refine it over time.
 
 ## Security (read `references/security.md` before the first review)
 
@@ -141,4 +144,4 @@ If a format cannot be read or does not fit, do not guess: tell the teacher brief
 
 ## Tool-specific checks
 
-Load the matching module from `references/` when you review that tool: `references/excel.md`, `references/sql.md`, `references/powerbi.md`, `references/python.md`, `references/statistics.md`. Refine these modules as review experience grows, using the rubric bank in `memory/`.
+The skill is modular: any tool can be added by creating `references/<tool>.md` from `references/new-tool-template.md` and listing it here. If the assignment uses a tool without a module, tell the teacher, review with the general rules, and offer to create the module. Load the matching module from `references/` when you review that tool: `references/excel.md`, `references/sql.md`, `references/powerbi.md`, `references/python.md`, `references/statistics.md`. Refine these modules as review experience grows, using the rubric bank in `memory/`.

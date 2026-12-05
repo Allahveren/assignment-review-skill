@@ -18,8 +18,9 @@ Terms used everywhere: a **part** is one graded unit of the assignment (an Excel
 ## memory/ (local only, created by `scripts/init_memory.py`)
 
 - `settings.json`: `language`, `sql_dialect`, `ai_service_approved`, `code_execution_approved`.
-- `students.json`: group, then student, then a list of session records (`session`, `score`, `status`, `weak_topics`).
+- `decisions.json`: list of the teacher's rulings: `date`, `situation`, `decision`, `scope` (`task`, `group` or `always`). Read before asking a question; add a record after every new ruling.
+- `students.json`: group, then student, then a profile: `strong_topics`, `weak_topics`, `solution_style`, `habits` (for example submits late), and a list of session records (`session`, `score`, `status`, `weak_topics`).
 - `rubric_bank.json`: per task, the expected answers and accepted alternatives (add an alternative whenever the teacher accepts one).
-- `teacher_style.json`: feedback tone, preferred question types, notes learned from earlier tasks.
+- `teacher_style.json`: feedback tone, strictness, preferred question types, notes learned from earlier tasks and edits.
 
 Update these after every review. Never copy student files into `memory/`.

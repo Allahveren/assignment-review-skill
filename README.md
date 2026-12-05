@@ -8,14 +8,14 @@ A skill that reviews course assignments for teachers. Starting tools: Excel, SQL
 
 ## What it does
 
-1. **Asks first.** Language, group, task/session number, deadline and syllabus, before every review. It never assumes "the latest task" and never assumes a topic was covered.
+1. **Asks first.** Language, which tool the assignment is in (and its version), group, task/session number, deadline and syllabus, before every review. It never assumes "the latest task" and never assumes a topic was covered.
 2. **Builds the student list.** Submitted, late (marked LATE with the delay) and not submitted (score 0).
 3. **Grades.** Max 10 points, each sheet 1 / 0.5 / 0. Findings are sorted into Correct, Warning (no deduction) and Error. Alternative solutions that meet the task and use covered topics are accepted. Doubtful cases are asked, not decided.
 4. **Checks copying and AI use.** Submissions are compared with each other and with the student's earlier work. Signals: identical mistakes, identical unusual solutions, file metadata, functions not yet covered, a solution that is too clean for the student's level. The result is a suspicion percentage with the reason and who the work resembles. It is never presented as fact and never lowers a score automatically. The teacher decides.
 5. **Analyzes each student's trend.** Per student and per topic across sessions: improving, stable or declining, with strong and weak topics. Group-level hard topics are reported too.
 6. **Early warning.** A student with 2 weak or missing sessions in a row is flagged in the report, so the teacher can step in early.
 7. **Reports.** One Excel file with 3 sheets: Overall summary, Errors, Student analysis. Short feedback per student, with a practice recommendation for the weak topic.
-8. **Prepares the next session.** Asks the next lesson's topic, checks it against the syllabus and prepares test or practical questions in the teacher's style.
+8. **Prepares the next session.** Asks the next lesson's topic and how many practice exercises and homework tasks are needed, mixes earlier topics with the new ones, agrees the topic list with the teacher, then writes both in the teacher's style.
 
 ## Google Classroom workflow (automation)
 
@@ -88,13 +88,17 @@ Student files are untrusted input. Python and macro files may be run, but only i
 
 Excel (`.xlsx`, `.xlsm`, `.xls`, `.csv`), SQL (`.sql` or queries in `.txt`), Power BI (`.pbix`, `.pbit`), Python (`.py`, `.ipynb`), plain text (`.txt`). If a file cannot be read, the skill tells the teacher instead of guessing.
 
+## Adding more tools
+
+The skill is modular. To support a new tool (R, Google Sheets, Tableau, JavaScript and so on), copy `references/new-tool-template.md` to `references/<tool>.md`, fill it in and list it under "Tool-specific checks" in `SKILL.md`. If an assignment uses a tool without a module, the skill tells the teacher and offers to create one. Task checks are always made against the latest version of the tool in use.
+
 ## Install
 
 Copy the whole skill folder (`SKILL.md` and `references/`) into your tool's skills folder as `assignment-review/` (for Claude Code: `~/.claude/skills/assignment-review/`).
 
 ## Memory
 
-On first use the skill creates a `memory/` folder in your working directory. It holds the chosen language, student history, rubric bank (expected answers and accepted alternatives) and the teacher's style, and is updated after every review. It stays on your computer and is git-ignored. Never commit student names, scores, emails or file links.
+On first use the skill creates a `memory/` folder in your working directory. It holds the chosen language, the teacher's past decisions (so the same question is not asked twice), a profile of the teacher and of every student over time, and the rubric bank (expected answers and accepted alternatives). It is updated after every review. It stays on your computer and is git-ignored. Never commit student names, scores, emails or file links.
 
 ## Repository contents
 

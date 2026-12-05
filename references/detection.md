@@ -15,7 +15,7 @@ AI use:
 - functions or methods not covered by the syllabus;
 - a solution much cleaner or more advanced than the student's earlier work (use `memory/students.json`);
 - generic explanatory comments or docstrings in a beginner submission;
-- style that differs from the student's own earlier submissions.
+- style that differs from the student's own earlier submissions (compare with the student profile in `memory/students.json`: typical solution style, usual mistakes, previous scores).
 
 ## Percentage
 

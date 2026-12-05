@@ -34,7 +34,7 @@
     "early_warning": "Early warning",
     "early_warning_text": "2 weak or missing sessions in a row",
     "status_checked": "Checked",
-    "status_late": "LATE",
+    "status_late": "Submitted after deadline",
     "status_not_submitted": "Not submitted"
   },
   "students": [
