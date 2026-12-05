@@ -9,7 +9,7 @@ A skill that reviews course assignments for teachers. Starting tools: Excel, SQL
 ## What it does
 
 1. **Asks first.** Language, which tool the assignment is in (and its version), group, task/session number, deadline and syllabus, before every review. It never assumes "the latest task" and never assumes a topic was covered.
-2. **Builds the student list.** Submitted, late (marked LATE with the delay) and not submitted (score 0).
+2. **Builds the student list.** Submitted, submitted after the deadline (with the delay) and not submitted (score 0). Status words follow the report language.
 3. **Grades.** Max 10 points, each sheet 1 / 0.5 / 0. Findings are sorted into Correct, Warning (no deduction) and Error. Alternative solutions that meet the task and use covered topics are accepted. Doubtful cases are asked, not decided.
 4. **Checks copying and AI use.** Submissions are compared with each other and with the student's earlier work. Signals: identical mistakes, identical unusual solutions, file metadata, functions not yet covered, a solution that is too clean for the student's level. The result is a suspicion percentage with the reason and who the work resembles. It is never presented as fact and never lowers a score automatically. The teacher decides.
 5. **Analyzes each student's trend.** Per student and per topic across sessions: improving, stable or declining, with strong and weak topics. Group-level hard topics are reported too.
