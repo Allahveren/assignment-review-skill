@@ -10,8 +10,12 @@ Contents: what to prepare, questions to ask, how to choose topics, style learnin
 ## Ask the teacher first
 
 1. The topic of the next lesson (check it against the syllabus).
-2. How many practice exercises and how many homework tasks.
-3. In which tool each one is, and for homework how many parts (each part is worth 1 point) and how hard.
+2. How many practice exercises and how many homework tasks (the number of parts changes the weight of each part, see grading).
+3. In which tool each one is, and how hard.
+
+### Remembering the counts
+
+Ask for the counts the first times. When the teacher gives the same number repeatedly (for example the same count in three sessions in a row), say so once ("you usually use 10 parts; shall I use it from now on?"), and after the teacher agrees save it as `default_practice_count` and `default_homework_count` in `memory/teacher_style.json`. From then on do not ask for the counts; use the default and state it in one line so the teacher can change it. Learn other repeated choices the same way (tool, difficulty, wording of tasks), so that over time the draft needs fewer questions. The draft is still shown to the teacher before use.
 
 ## Choosing topics (mixed)
 

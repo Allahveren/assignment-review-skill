@@ -8,7 +8,7 @@ compatibility: Needs Python 3 with openpyxl (pip install openpyxl) for the scrip
 
 Scope: not Excel only. Starting tools: Excel, SQL, Power BI, Python, statistics. The general rules apply to all of them. Each tool has its own checks in `references/`.
 
-Terms (used consistently): a **part** is one graded unit of an assignment (an Excel worksheet, a query set, a Power BI page, a notebook section) worth 1 point. A **report sheet** is one of the 3 sheets of the Excel report.
+Terms (used consistently): a **part** is one graded unit of an assignment: an Excel worksheet, a SQL question, a Python question, a Power BI question or page, a statistics question. The number of parts changes from task to task (5, 10, 20 or any other number) and each part is worth 10 divided by that number. A **report sheet** is one of the 3 sheets of the Excel report.
 
 ## Example
 
@@ -57,7 +57,9 @@ First establish the full student list of the group (the teacher and teaching ass
 
 ## 4. Grading
 
-Maximum 10 points; each part is worth 1 point; a part score is only 1, 0.5 or 0 (final score is a whole number or .5). First count the sub-questions of the part. If up to about half of them are missing, unfinished or wrong, give 0.5. If most are wrong or missing, give 0.
+Maximum 10 points. First count the parts of the task (worksheets in Excel, questions in SQL, Python, Power BI and statistics). Each part is worth 10 / N points, where N is the number of parts: 5 parts are worth 2 points each, 10 parts 1 point, 20 parts 0.5. If the count is unclear (an intro sheet, a bonus question), ask the teacher.
+
+For every part decide the share earned, only 1, 0.5 or 0, in this way: count the sub-questions of the part. If up to about half of them are missing, unfinished or wrong, give 0.5. If most are wrong or missing, give 0. The part score is that share times 10 / N. The total is rounded to the nearest 0.5, so the final score is a whole number or ends in .5 (for example 3 parts with 2.5 earned: 8.33 becomes 8.5). Record the shares in the results file; `scripts/check_report.py` computes the expected total from them.
 
 Categories: Correct, Warning, Error. Never mix them up.
 - **Warning:** a small inconsistency that does not affect the result or the required work. No points are deducted.

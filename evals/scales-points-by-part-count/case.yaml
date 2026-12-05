@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: scales-points-by-part-count
+expected_outcome: |
+  With 5 parts each part is worth 2 points. Student A earns 4 full parts and half of the fifth: 9. Student B earns 10.
