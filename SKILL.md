@@ -1,7 +1,7 @@
 ---
 name: assignment-review
 description: Reviews and grades course assignments (Excel, SQL, Power BI, Python, statistics, plain-text answers) strictly against the group syllabus and the task text, separates errors from warnings, flags possible copying or AI use with evidence, tracks each student's progress, and builds a 3-sheet Excel report with short Classroom feedback. Use whenever a teacher mentions checking, grading, marking, homework, student submissions, Google Classroom, or preparing the next session's tasks, even if they do not name this skill.
-compatibility: Needs Python 3 with openpyxl (pip install openpyxl) for the scripts; optional - Google Classroom/Drive connector or browser access, oletools for macros, sqlite3 (built into Python) for SQL checks.
+compatibility: Needs Python 3 with openpyxl (pip install openpyxl) for the scripts; required - Google Drive connector (student files are read from Drive) and Google Classroom connector or browser access; optional - oletools for macros, sqlite3 (built into Python) for SQL checks.
 ---
 
 # Assignment review

@@ -1,6 +1,6 @@
 # assignment-review-skill
 
-A skill that reviews course assignments for teachers. Starting tools: Excel, SQL, Power BI, Python, statistics. It is not tied to any teacher, group or Drive, and works the same for everyone.
+A skill that reviews course assignments for teachers. Starting tools: Excel, SQL, Power BI, Python, statistics. It is not tied to any teacher or group, and works the same for everyone. It reads student files from the teacher's Google Drive.
 
 ![Sample report](examples/sample_report.png)
 
@@ -37,7 +37,7 @@ Not every item is required. The skill degrades gracefully: when a tool is missin
 | Need | Used for | Notes |
 |---|---|---|
 | Google Classroom connector / MCP | Read submissions, enter grades, post comments | Use whichever Classroom connector is available to you. If none, use the browser extension below. |
-| Google Drive connector / MCP | Read student files, save the session report | Optional if files are available locally. |
+| Google Drive connector / MCP | Read student files, save the session report | Required: submissions are read from Drive. |
 | Claude in Chrome (browser extension) | Work in the teacher's signed-in Classroom page when no connector exists | Needs the teacher's confirmation for each step. |
 | File reading for Excel / CSV / Python | Read formulas and values | Python with `openpyxl`, `pandas`. No MCP needed. |
 | Power BI modeling MCP (for example Microsoft's, if available) | Read the data model, relationships and DAX of `.pbix` files | Optional. Without it the skill uses file contents and screenshots. |
