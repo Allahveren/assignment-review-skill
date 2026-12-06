@@ -2,6 +2,10 @@
 
 Contents: what to prepare, questions to ask, how to choose topics, style learning.
 
+## When
+
+This step is optional. After the review is complete, offer it in one line. Start only after the teacher agrees.
+
 ## What is prepared
 
 1. **Practice exercises** for the lesson on the new topic (done in class).

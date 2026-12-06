@@ -18,3 +18,11 @@ memory/
 # Fictional sample data used by the tests may be committed
 !evals/**
 !assets/results_example.json
+
+# The skill's own scripts and tests are part of the repository
+!scripts/*.py
+!tests/*.py
+
+# Python cache
+__pycache__/
+*.pyc

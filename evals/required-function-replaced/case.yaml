@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: required-function-replaced
+expected_outcome: |
+  Cell D2 reaches the right total with manual addition, but R1 explicitly requires SUMIF, so it is an Error that cites R1. Cell D3 uses SUMIF correctly.
+context:
+  scaffold_script: place-files.sh

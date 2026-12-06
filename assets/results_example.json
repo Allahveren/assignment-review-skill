@@ -1,15 +1,23 @@
 {
   "max_points": 10,
+  "rounding_step": 0.5,
   "roster": [
     "Leyla Mammadova",
     "Rashad Aliyev",
+    "Aysel Guliyeva",
     "Kamran Hasanov",
     "Tural Ismayilov"
   ],
   "labels": {
     "sheet_summary": "Overall summary",
-    "sheet_errors": "Errors",
+    "sheet_errors": "Errors & Warnings",
     "sheet_analysis": "Student analysis",
+    "total_students": "Students",
+    "submitted_count": "Submitted",
+    "missing_count": "Missing",
+    "average": "Group average",
+    "highest": "Highest",
+    "lowest": "Lowest",
     "student": "Student",
     "score": "Score",
     "correct": "Correct",
@@ -17,29 +25,42 @@
     "error": "Error",
     "status": "Status",
     "suspicion": "Suspicion",
-    "suspicion_reason": "Reason / similarity",
+    "suspicion_evidence": "Evidence / similarity",
+    "similar_to": "Similar to",
     "notes": "Notes for the teacher",
     "feedback": "Classroom feedback",
-    "points_to_watch": "Points to watch",
+    "grade_label": "Grade",
+    "level_low": "Low",
+    "level_medium": "Medium",
+    "level_high": "High",
+    "weak_topics": "Group's weakest topics",
+    "next_lesson": "Recommendations for the next lesson",
+    "task": "Task",
     "where": "Where",
-    "what": "What the student did",
-    "comment": "Comment",
-    "correct_version": "Correct version",
+    "what": "What the student submitted",
+    "comment": "Explanation",
+    "correct_version": "Correct solution",
     "type": "Type",
     "link": "File link",
-    "strong_topics": "Strong topics",
-    "weak_topics": "Weak topics",
     "scores_by_session": "Scores by session",
+    "strong_topics": "Strong topics",
+    "weak_topics_col": "Weak topics",
+    "recurring": "Recurring mistakes",
     "trend": "Trend",
-    "early_warning": "Early warning",
-    "early_warning_text": "2 weak or missing sessions in a row",
-    "status_checked": "Checked",
+    "recommendation": "Recommendation",
+    "academic_warning": "Academic warning",
+    "submission_warning": "Submission warning",
+    "insufficient_history": "Insufficient historical data",
+    "status_submitted": "Submitted",
     "status_late": "Submitted after deadline",
-    "status_not_submitted": "Not submitted"
+    "status_not_submitted": "Not submitted",
+    "status_extension": "Extension granted",
+    "status_excused": "Excused from assignment"
   },
   "students": [
     {
       "name": "Leyla Mammadova",
+      "status": "submitted",
       "part_scores": [
         1,
         1,
@@ -56,32 +77,44 @@
       "correct": 8,
       "warning": 1,
       "error": 1,
-      "status": "checked",
-      "feedback": "Good work. Check the SUM range on part 9.",
       "issues": [
         {
           "type": "error",
+          "task": "Part 9",
           "where": "Sheet 9, C12",
           "what": "=SUM(B2:B10)",
-          "comment": "The task asks for B2:B20.",
+          "comment": "Two rows are left out, so the total is too low.",
+          "requirement": "R9: sum the range B2:B20",
           "correct_version": "=SUM(B2:B20)"
         },
         {
           "type": "warning",
+          "task": "Part 5",
           "where": "Sheet 5, A1:D1",
           "what": "Header not bold",
-          "comment": "Does not change the result."
+          "comment": "Formatting only; the result is correct."
         }
       ],
+      "suspicion": {
+        "level": "low",
+        "evidence": []
+      },
+      "feedback": "Clear structure. Check the ranges named in the task; practise SUM with fixed ranges.",
       "analysis": {
+        "sessions_available": 3,
+        "history": "8 | 9 | 9.5",
         "strong": "Formulas",
         "weak": "Ranges",
-        "history": "80% | 90% | 90%",
-        "trend": "Improving"
+        "recurring": "",
+        "trend": "Improving",
+        "recommendation": "Practise range selection.",
+        "academic_warning": "",
+        "submission_warning": ""
       }
     },
     {
       "name": "Rashad Aliyev",
+      "status": "submitted",
       "part_scores": [
         1,
         1,
@@ -96,110 +129,138 @@
       ],
       "score": 8.5,
       "correct": 6,
-      "warning": 2,
-      "error": 2,
-      "status": "checked",
-      "feedback": "Practice absolute references.",
+      "warning": 1,
+      "error": 3,
       "issues": [
         {
           "type": "error",
+          "task": "Part 5",
           "where": "Sheet 5, B7",
-          "what": "Wrong range",
-          "comment": "Result is wrong."
+          "what": "=SUM(B2:B9)",
+          "comment": "Wrong range; wrong total.",
+          "requirement": "R5: total of B2:B12"
         },
         {
           "type": "error",
+          "task": "Part 8",
           "where": "Sheet 8, D3",
-          "what": "Missing $",
-          "comment": "Reference moves when copied."
+          "what": "=B3*C1",
+          "comment": "Reference moves when copied.",
+          "requirement": "R8: use an absolute reference for the rate"
+        },
+        {
+          "type": "error",
+          "task": "Part 9",
+          "where": "Sheet 9, E2",
+          "what": "=XLOOKUP(A2,G:G,H:H)",
+          "comment": "Correct result, but XLOOKUP is not taught yet.",
+          "requirement": "Syllabus: XLOOKUP not yet taught (VLOOKUP covered)",
+          "correct_version": "=VLOOKUP(A2,G:H,2,FALSE)"
         },
         {
           "type": "warning",
+          "task": "Part 2",
           "where": "Sheet 2, A1",
-          "what": "Extra space",
-          "comment": "No effect."
-        },
-        {
-          "type": "warning",
-          "where": "Sheet 3, A1",
-          "what": "Extra space",
-          "comment": "No effect."
+          "what": "Extra space in title",
+          "comment": "No effect on the result."
         }
       ],
-      "analysis": {
-        "strong": "Basic formulas",
-        "weak": "Absolute refs",
-        "history": "80% | 75% | 75%",
-        "trend": "Stable"
-      },
       "suspicion": {
-        "percent": 82,
-        "reason": "Same unusual mistake as Aysel Guliyeva"
+        "level": "medium",
+        "evidence": [
+          "Same unusual wrong range B2:B9 in Sheet 5",
+          "Near-identical layout of Sheet 8"
+        ],
+        "similar_to": [
+          "Aysel Guliyeva"
+        ]
+      },
+      "feedback": "Good basics. Absolute references need work; practise copying formulas with $ signs.",
+      "analysis": {
+        "sessions_available": 3,
+        "history": "8 | 7.5 | 8.5",
+        "strong": "Basic formulas",
+        "weak": "Absolute references",
+        "recurring": "Absolute references (sessions 1, 2, 3)",
+        "trend": "Stable",
+        "recommendation": "Short drill on $ references.",
+        "academic_warning": "Same topic mistake in 3 sessions",
+        "submission_warning": ""
+      }
+    },
+    {
+      "name": "Aysel Guliyeva",
+      "status": "late",
+      "late_by": "3 h",
+      "part_scores": [
+        1,
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 9.5,
+      "correct": 9,
+      "warning": 0,
+      "error": 1,
+      "issues": [
+        {
+          "type": "error",
+          "task": "Part 5",
+          "where": "Sheet 5, B7",
+          "what": "=SUM(B2:B9)",
+          "comment": "Wrong range; wrong total.",
+          "requirement": "R5: total of B2:B12"
+        }
+      ],
+      "suspicion": {
+        "level": "medium",
+        "evidence": [
+          "Same unusual wrong range B2:B9 in Sheet 5",
+          "Near-identical layout of Sheet 8"
+        ],
+        "similar_to": [
+          "Rashad Aliyev"
+        ]
+      },
+      "feedback": "Strong work overall. Recheck the range in part 5 and submit on time next session.",
+      "analysis": {
+        "sessions_available": 1,
+        "history": "9 | 9.5",
+        "strong": "Charts",
+        "weak": "Ranges",
+        "recurring": "",
+        "trend": "",
+        "recommendation": "Check ranges before submitting.",
+        "academic_warning": "",
+        "submission_warning": "Submitted after the deadline twice in a row"
       }
     },
     {
       "name": "Kamran Hasanov",
-      "part_scores": [
-        1,
-        1,
-        0.5,
-        0.5,
-        0.5,
-        0.5,
-        0,
-        0,
-        0.5,
-        1
-      ],
-      "score": 5.5,
-      "correct": 5,
-      "warning": 1,
-      "error": 4,
-      "status": "late",
-      "feedback": "Late. Review nested IF.",
-      "issues": [
-        {
-          "type": "error",
-          "where": "Sheet 7, E2",
-          "what": "No IF",
-          "comment": "Required step not done."
-        },
-        {
-          "type": "error",
-          "where": "Sheet 8, E2",
-          "what": "No IF",
-          "comment": "Required step not done."
-        },
-        {
-          "type": "error",
-          "where": "Sheet 3, C2",
-          "what": "Wrong result",
-          "comment": "Wrong total."
-        },
-        {
-          "type": "error",
-          "where": "Sheet 4, C2",
-          "what": "Wrong result",
-          "comment": "Wrong total."
-        },
-        {
-          "type": "warning",
-          "where": "Sheet 1, A1",
-          "what": "Title missing",
-          "comment": "No effect."
-        }
-      ],
+      "status": "extension",
+      "score": null,
+      "correct": 0,
+      "warning": 0,
+      "error": 0,
+      "feedback": "",
       "analysis": {
-        "strong": "Filtering",
-        "weak": "Nested IF",
-        "history": "70% | 60% | 55%",
+        "sessions_available": 3,
+        "history": "7 | 6 | -",
         "trend": "Declining",
-        "early_warning": true
-      },
-      "late_by": "3 h"
+        "recommendation": "",
+        "academic_warning": "",
+        "submission_warning": ""
+      }
     },
     {
       "name": "Tural Ismayilov",
+      "status": "not_submitted",
       "part_scores": [
         0,
         0,
@@ -216,17 +277,24 @@
       "correct": 0,
       "warning": 0,
       "error": 0,
-      "status": "not_submitted",
-      "feedback": "Task not submitted.",
-      "issues": [],
+      "feedback": "The task was not submitted.",
       "analysis": {
-        "history": "60% | 0% | 0%",
+        "sessions_available": 3,
+        "history": "6 | 0 | 0",
         "trend": "Declining",
-        "early_warning": true
+        "recommendation": "Talk to the teacher about catching up.",
+        "academic_warning": "",
+        "submission_warning": "Missing in 2 consecutive sessions"
       }
     }
   ],
-  "points_to_watch": [
-    "Hardest topic of the group: absolute references."
-  ]
+  "group": {
+    "weak_topics": [
+      "Absolute references",
+      "Ranges named in the task"
+    ],
+    "next_lesson": [
+      "Start with a 10-minute drill on $ references."
+    ]
+  }
 }

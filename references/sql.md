@@ -5,5 +5,5 @@
 - For local checking, SQLite is the simplest: load the course data into a local SQLite file (Python's built-in `sqlite3` module, no server needed) and run queries read-only. For dialect-specific features, use the teacher's real database through a read-only account.
 - Never run submitted statements that modify or drop data (`DROP`, `DELETE`, `UPDATE`, `ALTER`, `TRUNCATE`) against a real database. Run them only on a disposable copy.
 - Flag constructs not yet covered (for example window functions, CTEs) as Errors only if the syllabus has not covered them.
-- Accept alternative queries (JOIN vs subquery) that give the correct result.
+- Accept alternative queries (JOIN vs subquery) that give the correct result, unless the task explicitly requires one of them (for example "use JOIN"); then the other approach is an Error.
 - Copying and AI signals: identical aliases, identical unusual structure or formatting, identical mistakes.

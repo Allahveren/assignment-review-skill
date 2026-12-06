@@ -1,26 +1,40 @@
 # Results file and memory format
 
-Contents: results.json layout, memory/ files, status values.
+Contents: results.json layout, statuses, memory/ files.
 
-## results.json (input of `scripts/check_report.py`, `scripts/build_report.py`, `scripts/publish_plan.py`)
+Terms: a **part** is one graded unit (an Excel worksheet, a SQL, Python, Power BI or statistics question); a **report sheet** is one of the 3 sheets of the Excel report.
 
-An example with fictional students is in `assets/results_example.json`. Fields:
+## results.json
 
-- `max_points`: the top of the teacher's scale (10, 100 or another number). `rounding_step`: optional; 0.5 for a 10-point scale, 1 for 100.
-- `roster`: the full list of students of the group (everyone must appear in `students`).
-- `labels`: every sheet name, column header and status word in the teacher's language (copy the English keys from the example and translate the values).
-- `students[]`: `name`, `part_scores` (the share earned of each part: 0, 0.5 or 1; the list has one entry per part, the same length for every student), `score` (`max_points` times the sum of shares divided by the number of parts, rounded to the rounding step), `correct`, `warning`, `error` (counts), `status` (`checked`, `late`, `not_submitted`), `late_by` (required when late), `feedback` (short Classroom comment), `grade_label` (optional, letter or band label if the teacher uses them), `notes`, `issues[]`, `suspicion` (`percent`, `reason`), `analysis` (`strong`, `weak`, `history`, `trend`, `early_warning`).
-- `issues[]`: `type` (`warning` or `error`), `where` (worksheet and cell, query number, page or cell number), `what`, `comment`, `correct_version`, `link`.
-- `points_to_watch`: list of short lines (include the group's hardest topic).
+Input of `scripts/check_report.py`, `scripts/build_report.py` and `scripts/publish_plan.py`. A fictional example is in `assets/results_example.json`.
 
-Terms used everywhere: a **part** is one graded unit of the assignment (an Excel worksheet, a SQL, Python, Power BI or statistics question) worth 10 divided by the number of parts; a **report sheet** is one of the 3 sheets of the Excel report.
+Top level:
+- `max_points`: top of the teacher's scale (10, 100 or another number).
+- `rounding_step`: optional; default 0.5 when `max_points` is 10 or less, otherwise 1.
+- `part_weights`: optional list, one weight per part, when the teacher weights parts differently; default equal weights. Weights are relative (they are scaled to `max_points`).
+- `bonus_max`: optional; points available for bonus tasks, scored separately.
+- `roster`: the full student list of the group.
+- `labels`: every sheet name, header and status word in the teacher's language (copy the keys from the example).
+- `group`: `weak_topics` (list) and `next_lesson` (list of recommendations).
+
+Each item of `students`:
+- `name`, `status`: `submitted`, `late` (submitted after deadline), `not_submitted`, `extension`, `excused`.
+- `late_by`: required for `late`.
+- `part_scores`: share earned per part, each 0, 0.5 or 1 (or 0.25/0.75 only if the teacher's rubric allows quarter steps; set `allowed_shares` at top level then). Same length for every graded student. Not needed for `extension` and `excused`.
+- `score`: max_points x weighted share, rounded to the step. `null` for `extension` and `excused`. 0 for `not_submitted` unless `missing_policy` at top level is `"blank"`.
+- `bonus_share` (0 to 1) and `bonus_points` when `bonus_max` is set.
+- `correct`, `warning`, `error`: counts; warning and error counts must match `issues`.
+- `issues[]`: `type` (`warning` or `error`), `task`, `where`, `what`, `comment`, `requirement` (required for errors: the task requirement such as "R4", or "Syllabus: <topic> not yet taught"), `correct_version`, `link`.
+- `suspicion`: `level` (`low`, `medium`, `high`), `evidence` (list, required for medium and high), `similar_to` (list of names, for copying).
+- `feedback`, `notes`, `grade_label` (optional).
+- `analysis`: `sessions_available` (number of earlier sessions with data), `history`, `strong`, `weak`, `recurring`, `trend`, `recommendation`, `academic_warning`, `submission_warning` (text with the evidence, or empty).
 
 ## memory/ (local only, created by `scripts/init_memory.py`)
 
-- `settings.json`: `language`, `grading_scale` (`max_points`, `rounding_step`, optional `bands` with limits, per group or task if they differ), `sql_dialect`, `ai_service_approved`, `code_execution_approved`.
-- `decisions.json`: list of the teacher's rulings: `date`, `situation`, `decision`, `scope` (`task`, `group` or `always`). Read before asking a question; add a record after every new ruling.
-- `students.json`: group, then student, then a profile: `strong_topics`, `weak_topics`, `solution_style`, `habits` (for example submits late), and a list of session records (`session`, `score`, `status`, `weak_topics`).
-- `rubric_bank.json`: per task, the expected answers and accepted alternatives (add an alternative whenever the teacher accepts one).
-- `teacher_style.json`: feedback tone, strictness, `default_practice_count`, `default_homework_count` (set once the teacher has chosen the same number repeatedly), preferred question types, notes learned from earlier tasks and edits.
+- `settings.json`: `language`, `grading_scale` (`max_points`, `rounding_step`, bands, weights or rubric notes; per group or task if they differ), `sql_dialect`, `ai_service_approved` (with the service name), `code_execution_approved`, `missing_policy`.
+- `decisions.json`: the teacher's rulings: `date`, `situation`, `decision`, `scope` (`task`, `group`, `always`).
+- `students.json`: group, then student, then a profile: scores by session, performance by topic, strong and weak areas, recurring mistakes (with the sessions they appeared in), careless vs conceptual notes, solution patterns, submission habits, previous recommendations.
+- `rubric_bank.json`: per task, expected answers and accepted alternatives.
+- `teacher_style.json`: feedback tone, strictness, default practice and homework counts, question types, notes.
 
-Update these after every review. Never copy student files into `memory/`.
+Update after every review. Back up a file before changing its structure. Never copy student files into `memory/`. Store only what assessment needs.

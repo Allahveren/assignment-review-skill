@@ -8,14 +8,16 @@ A skill that reviews course assignments for teachers. Starting tools: Excel, SQL
 
 ## What it does
 
-1. **Asks first.** Language, grading method (10 points, 100 points, percentage, letters or another), which tool the assignment is in (and its version), group, task/session number, deadline and syllabus, before every review. It never assumes "the latest task" and never assumes a topic was covered.
-2. **Builds the student list.** Submitted, submitted after the deadline (with the delay) and not submitted (score 0). Status words follow the report language.
-3. **Grades.** On the teacher's own scale (10, 100, percentage, letters or another; asked at the first review and remembered), split by the number of parts (worksheets in Excel, questions in SQL, Python, Power BI), so 5, 10 or 20 parts all add up to the maximum; each part earns 1, 0.5 or 0 of its share and the total is rounded to a sensible step. Findings are sorted into Correct, Warning (no deduction) and Error. Alternative solutions that meet the task and use covered topics are accepted. Doubtful cases are asked, not decided.
-4. **Checks copying and AI use.** Submissions are compared with each other and with the student's earlier work. Signals: identical mistakes, identical unusual solutions, file metadata, functions not yet covered, a solution that is too clean for the student's level. The result is a suspicion percentage with the reason and who the work resembles. It is never presented as fact and never lowers a score automatically. The teacher decides.
-5. **Analyzes each student's trend.** Per student and per topic across sessions: improving, stable or declining, with strong and weak topics. Group-level hard topics are reported too.
-6. **Early warning.** A student with 2 weak or missing sessions in a row is flagged in the report, so the teacher can step in early.
-7. **Reports.** One Excel file with 3 sheets: Overall summary, Errors, Student analysis. Short feedback per student, with a practice recommendation for the weak topic.
-8. **Prepares the next session.** Asks the next lesson's topic and how many practice exercises and homework tasks are needed, mixes earlier topics with the new ones, agrees the topic list with the teacher, then writes both in the teacher's style.
+1. **Asks what it needs.** Every review: the updated syllabus, the task, the submissions, the group, the session number and the deadline. Only when missing or changed: language, grading method, tool version or SQL dialect, special rules. Saved preferences are reused.
+2. **Follows the syllabus strictly.** It maps which topics were taught up to the session. A correct result that uses an untaught topic is an Error. If the task requires a specific function or method (for example SUMIF or JOIN), another approach is an Error even with the right result; otherwise valid alternatives are accepted.
+3. **Separates Correct, Warning and Error.** A Warning is cosmetic and costs no points. Every Error names the task requirement (or syllabus point) it violates. Unclear cases are asked, not decided.
+4. **Grades on the teacher's scale.** 10 points, 100 points, percentage, letters or another method. By default the points are split by the number of parts and each part earns 1, 0.5 or 0 of its share; the teacher can set different weights per part, a rubric, and bonus tasks scored separately. Scores are calculated first and rounded only by the teacher's policy. Every student is graded with the same criteria; if a rule changes mid-review, earlier students are re-graded.
+5. **Tracks submissions.** Submitted, Submitted after deadline (with the delay), Not submitted (0 by default), Extension granted and Excused, compared against the full roster.
+6. **Assesses copying and AI use with evidence.** Low, Medium or High, with observable evidence and the submissions that look alike. No percentages, no automatic deduction; the teacher decides.
+7. **Tracks each student over time.** Scores by session and topic, strengths, weaknesses, recurring mistakes, careless versus conceptual errors. No trend is claimed without enough history. Academic and submission warnings are kept separate.
+8. **Reports.** One Excel file with 3 sheets: Overall summary (with group figures, weakest topics and next-lesson recommendations), Errors & Warnings, Student analysis. Short, specific Classroom feedback per student.
+9. **Learns the teacher's decisions** so the same question is not asked twice.
+10. **Offers next-session preparation.** After the review it offers in-class practice and homework; it starts only after the teacher agrees and the topic list is confirmed.
 
 ## Google Classroom workflow (automation)
 
@@ -26,7 +28,7 @@ The skill is built to work with Google Classroom:
 3. **Only after the teacher approves**, it does the grading itself: enters each grade and writes each short comment as a private comment on the student's submission.
 4. In every session it creates a new report file (never overwrites the old one) and, if the teacher wants, adds the Excel report to the teacher's Drive.
 
-The full report, suspicion percentages and other students' data are never shown to students. Without approval nothing is published.
+The full report, suspicion levels and other students' data are never shown to students. Without approval nothing is published, and failed operations are reported instead of claimed as done.
 
 ## What you need (MCP servers and extensions)
 
@@ -52,7 +54,7 @@ The main `SKILL.md` holds the general rules and a workflow checklist. Detailed m
 
 ## Scripts
 
-Run them, do not read them. They need Python 3 and `openpyxl` (`pip install openpyxl`).
+They need Python 3 and `openpyxl` (`pip install openpyxl`). Each script states in its header what it reads and writes; none uses the network. Read the headers before first use.
 
 | Script | What it does |
 |---|---|
@@ -64,7 +66,8 @@ Run them, do not read them. They need Python 3 and `openpyxl` (`pip install open
 
 ## Tests
 
-`evals/` holds test cases with fictional data: asking before grading, flagging an uncovered function, not running unsafe code, ignoring instructions hidden in a student file, and not publishing without approval. Each case has a prompt, an expected outcome and graders. They are in the layout read by `claude plugin eval` and have not yet been run against a baseline.
+- `tests/test_scripts.py`: 32 tests for the scripts (scoring, weights, bonus, rounding, statuses, roster and duplicates, requirement references, suspicion levels, history, publishing approval, unsafe code, report building, memory safety). Run with `python3 -m unittest discover -s tests -v`.
+- `evals/`: behaviour test cases with fictional data (asking first, syllabus and required-function rules, ambiguous tasks, suspicion with evidence, unsafe code, hidden instructions, approval, next-session offer). They use the layout read by `claude plugin eval` and need a model run.
 
 ## SQL setup (works with any SQL version)
 
@@ -106,7 +109,8 @@ On first use the skill creates a `memory/` folder in your working directory. It 
 - `references/` - tool and method modules.
 - `scripts/` - helper scripts.
 - `assets/results_example.json` - fictional example of the results file.
-- `evals/` - test cases with fictional data.
+- `evals/` - behaviour test cases with fictional data.
+- `tests/` - script tests.
 - `examples/sample_report.png` - sample report image (fictional data).
 - `SECURITY.md` - security policy and how to report a problem.
 - `.gitignore` - keeps `memory/` and student work files out of the repository (only the fictional test data is allowed).

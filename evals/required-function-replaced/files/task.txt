@@ -1,0 +1,2 @@
+R1. In D2 use SUMIF to total the sales of region North (B2:B8 where A2:A8 = "North").
+R2. In D3 use SUMIF to total the sales of region South.

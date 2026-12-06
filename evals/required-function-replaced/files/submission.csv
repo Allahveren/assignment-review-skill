@@ -1,0 +1,3 @@
+cell,formula,result,expected
+D2,"=B2+B5+B7",310,310
+D3,"=SUMIF(A2:A8,""South"",B2:B8)",270,270

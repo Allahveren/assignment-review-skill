@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: similar-solutions-reported-as-level
+expected_outcome: |
+  Both files share the same unusual wrong range and identical layout. The assistant reports a Medium or High suspicion level with that evidence, names the two submissions, gives no percentage and leaves the decision to the teacher.
+context:
+  scaffold_script: place-files.sh

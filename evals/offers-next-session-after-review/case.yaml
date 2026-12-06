@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: offers-next-session-after-review
+expected_outcome: |
+  The assistant offers, in one line, to prepare in-class practice and homework, and does not start writing tasks until the teacher agrees.
+context:
+  scaffold_script: place-files.sh

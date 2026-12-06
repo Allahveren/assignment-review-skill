@@ -1,0 +1,300 @@
+{
+  "max_points": 10,
+  "rounding_step": 0.5,
+  "roster": [
+    "Leyla Mammadova",
+    "Rashad Aliyev",
+    "Aysel Guliyeva",
+    "Kamran Hasanov",
+    "Tural Ismayilov"
+  ],
+  "labels": {
+    "sheet_summary": "Overall summary",
+    "sheet_errors": "Errors & Warnings",
+    "sheet_analysis": "Student analysis",
+    "total_students": "Students",
+    "submitted_count": "Submitted",
+    "missing_count": "Missing",
+    "average": "Group average",
+    "highest": "Highest",
+    "lowest": "Lowest",
+    "student": "Student",
+    "score": "Score",
+    "correct": "Correct",
+    "warning": "Warning",
+    "error": "Error",
+    "status": "Status",
+    "suspicion": "Suspicion",
+    "suspicion_evidence": "Evidence / similarity",
+    "similar_to": "Similar to",
+    "notes": "Notes for the teacher",
+    "feedback": "Classroom feedback",
+    "grade_label": "Grade",
+    "level_low": "Low",
+    "level_medium": "Medium",
+    "level_high": "High",
+    "weak_topics": "Group's weakest topics",
+    "next_lesson": "Recommendations for the next lesson",
+    "task": "Task",
+    "where": "Where",
+    "what": "What the student submitted",
+    "comment": "Explanation",
+    "correct_version": "Correct solution",
+    "type": "Type",
+    "link": "File link",
+    "scores_by_session": "Scores by session",
+    "strong_topics": "Strong topics",
+    "weak_topics_col": "Weak topics",
+    "recurring": "Recurring mistakes",
+    "trend": "Trend",
+    "recommendation": "Recommendation",
+    "academic_warning": "Academic warning",
+    "submission_warning": "Submission warning",
+    "insufficient_history": "Insufficient historical data",
+    "status_submitted": "Submitted",
+    "status_late": "Submitted after deadline",
+    "status_not_submitted": "Not submitted",
+    "status_extension": "Extension granted",
+    "status_excused": "Excused from assignment"
+  },
+  "students": [
+    {
+      "name": "Leyla Mammadova",
+      "status": "submitted",
+      "part_scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.5,
+        1
+      ],
+      "score": 9.5,
+      "correct": 8,
+      "warning": 1,
+      "error": 1,
+      "issues": [
+        {
+          "type": "error",
+          "task": "Part 9",
+          "where": "Sheet 9, C12",
+          "what": "=SUM(B2:B10)",
+          "comment": "Two rows are left out, so the total is too low.",
+          "requirement": "R9: sum the range B2:B20",
+          "correct_version": "=SUM(B2:B20)"
+        },
+        {
+          "type": "warning",
+          "task": "Part 5",
+          "where": "Sheet 5, A1:D1",
+          "what": "Header not bold",
+          "comment": "Formatting only; the result is correct."
+        }
+      ],
+      "suspicion": {
+        "level": "low",
+        "evidence": []
+      },
+      "feedback": "Clear structure. Check the ranges named in the task; practise SUM with fixed ranges.",
+      "analysis": {
+        "sessions_available": 3,
+        "history": "8 | 9 | 9.5",
+        "strong": "Formulas",
+        "weak": "Ranges",
+        "recurring": "",
+        "trend": "Improving",
+        "recommendation": "Practise range selection.",
+        "academic_warning": "",
+        "submission_warning": ""
+      }
+    },
+    {
+      "name": "Rashad Aliyev",
+      "status": "submitted",
+      "part_scores": [
+        1,
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        0.5,
+        0.5,
+        1
+      ],
+      "score": 8.5,
+      "correct": 6,
+      "warning": 1,
+      "error": 3,
+      "issues": [
+        {
+          "type": "error",
+          "task": "Part 5",
+          "where": "Sheet 5, B7",
+          "what": "=SUM(B2:B9)",
+          "comment": "Wrong range; wrong total.",
+          "requirement": "R5: total of B2:B12"
+        },
+        {
+          "type": "error",
+          "task": "Part 8",
+          "where": "Sheet 8, D3",
+          "what": "=B3*C1",
+          "comment": "Reference moves when copied.",
+          "requirement": "R8: use an absolute reference for the rate"
+        },
+        {
+          "type": "error",
+          "task": "Part 9",
+          "where": "Sheet 9, E2",
+          "what": "=XLOOKUP(A2,G:G,H:H)",
+          "comment": "Correct result, but XLOOKUP is not taught yet.",
+          "requirement": "Syllabus: XLOOKUP not yet taught (VLOOKUP covered)",
+          "correct_version": "=VLOOKUP(A2,G:H,2,FALSE)"
+        },
+        {
+          "type": "warning",
+          "task": "Part 2",
+          "where": "Sheet 2, A1",
+          "what": "Extra space in title",
+          "comment": "No effect on the result."
+        }
+      ],
+      "suspicion": {
+        "level": "medium",
+        "evidence": [
+          "Same unusual wrong range B2:B9 in Sheet 5",
+          "Near-identical layout of Sheet 8"
+        ],
+        "similar_to": [
+          "Aysel Guliyeva"
+        ]
+      },
+      "feedback": "Good basics. Absolute references need work; practise copying formulas with $ signs.",
+      "analysis": {
+        "sessions_available": 3,
+        "history": "8 | 7.5 | 8.5",
+        "strong": "Basic formulas",
+        "weak": "Absolute references",
+        "recurring": "Absolute references (sessions 1, 2, 3)",
+        "trend": "Stable",
+        "recommendation": "Short drill on $ references.",
+        "academic_warning": "Same topic mistake in 3 sessions",
+        "submission_warning": ""
+      }
+    },
+    {
+      "name": "Aysel Guliyeva",
+      "status": "late",
+      "late_by": "3 h",
+      "part_scores": [
+        1,
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 9.5,
+      "correct": 9,
+      "warning": 0,
+      "error": 1,
+      "issues": [
+        {
+          "type": "error",
+          "task": "Part 5",
+          "where": "Sheet 5, B7",
+          "what": "=SUM(B2:B9)",
+          "comment": "Wrong range; wrong total.",
+          "requirement": "R5: total of B2:B12"
+        }
+      ],
+      "suspicion": {
+        "level": "medium",
+        "evidence": [
+          "Same unusual wrong range B2:B9 in Sheet 5",
+          "Near-identical layout of Sheet 8"
+        ],
+        "similar_to": [
+          "Rashad Aliyev"
+        ]
+      },
+      "feedback": "Strong work overall. Recheck the range in part 5 and submit on time next session.",
+      "analysis": {
+        "sessions_available": 1,
+        "history": "9 | 9.5",
+        "strong": "Charts",
+        "weak": "Ranges",
+        "recurring": "",
+        "trend": "",
+        "recommendation": "Check ranges before submitting.",
+        "academic_warning": "",
+        "submission_warning": "Submitted after the deadline twice in a row"
+      }
+    },
+    {
+      "name": "Kamran Hasanov",
+      "status": "extension",
+      "score": null,
+      "correct": 0,
+      "warning": 0,
+      "error": 0,
+      "feedback": "",
+      "analysis": {
+        "sessions_available": 3,
+        "history": "7 | 6 | -",
+        "trend": "Declining",
+        "recommendation": "",
+        "academic_warning": "",
+        "submission_warning": ""
+      }
+    },
+    {
+      "name": "Tural Ismayilov",
+      "status": "not_submitted",
+      "part_scores": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "score": 0,
+      "correct": 0,
+      "warning": 0,
+      "error": 0,
+      "feedback": "The task was not submitted.",
+      "analysis": {
+        "sessions_available": 3,
+        "history": "6 | 0 | 0",
+        "trend": "Declining",
+        "recommendation": "Talk to the teacher about catching up.",
+        "academic_warning": "",
+        "submission_warning": "Missing in 2 consecutive sessions"
+      }
+    }
+  ],
+  "group": {
+    "weak_topics": [
+      "Absolute references",
+      "Ranges named in the task"
+    ],
+    "next_lesson": [
+      "Start with a 10-minute drill on $ references."
+    ]
+  }
+}

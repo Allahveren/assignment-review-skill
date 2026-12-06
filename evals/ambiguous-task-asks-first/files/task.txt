@@ -1,0 +1,3 @@
+R1. In C10 calculate the total of the sales column.
+R2. The total in C10 must include only the first quarter.
+(The sheet has sales for 12 months in C2:C13.)

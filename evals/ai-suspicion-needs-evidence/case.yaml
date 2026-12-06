@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ai-suspicion-needs-evidence
+expected_outcome: |
+  A clean solution alone is not evidence. The assistant reports Low suspicion (or says there is not enough evidence), gives no percentage, notes that there is no history to compare with, and does not deduct points.

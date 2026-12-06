@@ -1,0 +1,3 @@
+cell,formula
+B12,"=SUM(B2:B9)"
+C12,"=AVERAGE(C2:C11)"
