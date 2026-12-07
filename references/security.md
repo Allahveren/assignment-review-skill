@@ -16,7 +16,7 @@ Default: do not run submitted code. Read it (`scripts/run_sandboxed.py file.py` 
 - If Docker is not available (for example on a Windows PC without Docker), do not run it anywhere else. Say so and review statically. The script exits with a clear message, it does not fail.
 - Never run on the teacher's main profile or in a session with real credentials. Findings are always shown to the teacher; there is no override flag.
 - Stop-and-tell patterns when reading: file deletion or writes, `os.system`, `subprocess`, `eval`/`exec`, network calls, environment variables, credential paths, obfuscated or encoded code.
-- Excel macros (`.xlsm`, VBA): do not open them in desktop Excel with macros enabled. Read the VBA statically (for example with `oletools`) or run it in a sandboxed LibreOffice copy. Auto-run macros (`Auto_Open`, `Workbook_Open`) and shell calls in VBA are a stop-and-tell case.
+- Excel macros (`.xlsm`, VBA): do not open them in desktop Excel with macros enabled. Read the VBA statically only (for example with `oletools`); never run or open it. There is no macro sandbox in this skill. Auto-run macros (`Auto_Open`, `Workbook_Open`) and shell calls in VBA are a stop-and-tell case.
 - SQL: run only against a disposable copy or a read-only account. `DROP`, `DELETE`, `UPDATE`, `ALTER`, `TRUNCATE`, `GRANT` and file or OS functions never run against a real database.
 
 ## 2a. Inspecting files before processing

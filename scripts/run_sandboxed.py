@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 
 RISKY_MODULES = {
     "os": "operating system access", "sys": "interpreter access", "subprocess": "starts other programs",
@@ -66,8 +67,8 @@ def docker_ready() -> bool:
         return False
 
 
-def docker_cmd(workdir: str) -> list:
-    return ["docker", "run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL",
+def docker_cmd(workdir: str, name: str = "submission-run") -> list:
+    return ["docker", "run", "--rm", "--name", name, "--network", "none", "--read-only", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges", "--memory", "256m", "--cpus", "1", "--pids-limit", "64",
             "--user", "65534:65534", "--tmpfs", "/tmp:size=16m", "-v", f"{workdir}:/work:ro", "-w", "/work",
             IMAGE, "python", "-I", "submission.py"]
@@ -104,13 +105,16 @@ def main() -> int:
         return 5
     work = tempfile.mkdtemp(prefix="submission_")
     try:
+        name = "submission-" + uuid.uuid4().hex[:12]
         shutil.copy(args.file, os.path.join(work, "submission.py"))
         os.chmod(work, 0o755)
         os.chmod(os.path.join(work, "submission.py"), 0o644)
         try:
-            done = subprocess.run(docker_cmd(work), capture_output=True, text=True, timeout=args.timeout)
+            done = subprocess.run(docker_cmd(work, name), capture_output=True, text=True, timeout=args.timeout)
         except subprocess.TimeoutExpired:
-            print(f"STOPPED. Ran longer than {args.timeout} s. Remove leftover containers with 'docker ps'.")
+            # Timing out only stops the docker CLI, not the container, so kill it by name.
+            subprocess.run(["docker", "kill", name], capture_output=True)
+            print(f"STOPPED. Ran longer than {args.timeout} s; the container was killed.")
             return 4
         print("--- stdout ---\n" + done.stdout[-4000:])
         if done.stderr:

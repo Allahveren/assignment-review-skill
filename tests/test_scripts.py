@@ -239,6 +239,8 @@ class Scripts(unittest.TestCase):
         cmd = " ".join(run_sandboxed.docker_cmd("/x"))
         for flag in ("--network none", "--read-only", "--cap-drop ALL", "--memory", "--pids-limit"):
             self.assertIn(flag, cmd)
+        self.assertIn("--name", run_sandboxed.docker_cmd("/x", "abc"))
+        self.assertIn("kill", (ROOT / "scripts" / "run_sandboxed.py").read_text())
         self.assertNotIn("preexec_fn", (ROOT / "scripts" / "run_sandboxed.py").read_text())
         self.assertNotIn("--allow-flagged", (ROOT / "scripts" / "run_sandboxed.py").read_text())
 
