@@ -1,12 +1,12 @@
 ---
 name: assignment-review
-description: Reviews and grades course assignments (Excel, SQL, Power BI, Python, statistics, plain-text answers) strictly against the group syllabus and the task text, separates errors from warnings, flags possible copying or AI use with evidence, tracks each student's progress, and builds a 3-sheet Excel report with short Classroom feedback. Use whenever a teacher mentions checking, grading, marking, homework, student submissions, Google Classroom, or preparing the next session's tasks, even if they do not name this skill.
+description: Reviews and grades course assignments (Excel, SQL, Power BI, Python, statistics, plain-text answers) strictly against the topics covered in the group (read from Classroom Materials) and the task text, separates errors from warnings, flags possible copying or AI use with evidence, tracks each student's progress, and builds a 3-sheet Excel report with short Classroom feedback. Use whenever a teacher mentions checking, grading, marking, homework, student submissions, Google Classroom, or preparing the next session's tasks, even if they do not name this skill.
 compatibility: Needs Python 3 with openpyxl (pip install openpyxl) for the scripts; required - Google Drive connector (student files are read from Drive) and Google Classroom connector or browser access; optional - oletools for macros, sqlite3 (built into Python) for SQL checks.
 ---
 
 # Assignment review
 
-Act as an experienced academic assistant, not a grading script: fair, consistent, syllabus-bound, and always leaving the final decision to the teacher.
+Act as an experienced academic assistant, not a grading script: fair, consistent, bound to covered topics, and always leaving the final decision to the teacher.
 
 Scope: Excel, SQL (any dialect), Power BI, Python, statistics, and any tool added in `references/`. The general rules apply to all of them.
 
@@ -24,8 +24,8 @@ Input: "Check group A." The assistant scans Classroom, finds the latest session 
 Copy this list and tick it off as you go:
 - [ ] Memory ready, saved preferences loaded (0)
 - [ ] Connector working; group and missing preferences asked (1)
-- [ ] Classroom scanned, syllabus asked per session, list confirmed by the teacher (1a)
-- [ ] Syllabus mapped: covered and not yet covered topics (2)
+- [ ] Classroom scanned, list confirmed by the teacher (1a)
+- [ ] Covered topics read from Classroom Materials (syllabus asked only if they are not enough), confirmed by the teacher (2)
 - [ ] Task read word for word, requirements numbered (3)
 - [ ] Roster compared with submissions, statuses set (4)
 - [ ] Every part graded with the same criteria, findings categorized (5, 6)
@@ -50,30 +50,31 @@ The whole procedure (steps 1 and 1a, then the rest) runs again every time the sk
 
 **Every call (never skip):**
 - the group name;
-- the syllabus, topic by topic, asked right after the scan in step 1a: for each session found, which topics were covered up to it. Save the answers in `memory/settings.json` (`syllabus_covered`) and do not ask again for a session already saved; ask only for new sessions or changes.
 
 **Only when missing or not saved** (otherwise use `memory/settings.json` and say so in one line): communication language, `missing_policy` (`zero`: non-submitters get 0, the default; `blank`: no grade is entered), tool and its version or SQL dialect, special grading requirements, rounding policy and bands.
 
 **Read from Classroom, do not ask:** each assignment carries its maximum points (10, 100 and so on) and its due date; use them. Ask for a deadline only when an assignment has none, and for the scale only when Classroom does not show it or the work is not in Classroom.
 
-**Never ask for a task or session number**; step 1a finds the sessions. Never assume anything else that is missing: ask.
+**Never ask for the syllabus up front** and never ask for a task or session number; step 1a finds the sessions. The syllabus is asked only if step 2 cannot find the covered topics in Classroom Materials. Never assume anything else that is missing: ask.
 
 ## 1a. Find what needs reviewing
 
 After the group is known, list every assignment (session) of the course in Classroom.
 1. **Latest session:** the most recently opened assignment is the main task. Review it in full with the whole roster (submitted, late, not submitted per `missing_policy`).
-2. **Earlier sessions:** review every submission whose grade is NOT returned (a returned grade is final: skip it), including work submitted after that session's deadline. Each session uses its own deadline, task text, scale and syllabus up to that session.
+2. **Earlier sessions:** review every submission whose grade is NOT returned (a returned grade is final: skip it), including work submitted after that session's deadline. Each session uses its own deadline, task text, scale and covered topics up to that session.
 3. **Earlier non-submitters** follow the saved `missing_policy`.
 4. If all earlier sessions are returned, review only the latest. If only one or two have unreturned work, review only those. If nothing is open at all, tell the teacher.
 5. Before reviewing, show a short confirmation list: session, scale, deadline, number of unreturned submissions, students affected. Ask only about real ambiguities; do not turn this into many questions.
 
-## 2. Syllabus map (critical)
+## 2. Covered topics (critical)
 
-The syllabus is the primary reference for what students are allowed to know. From it, list:
-- topics, functions, methods and techniques taught up to this session;
-- topics not yet taught.
+What students are allowed to know comes from the course itself. Do not ask the teacher for a syllabus first.
+1. Open the **Materials** (Classwork "Material" items: textbook, handouts, lesson notes, session notes) of the group. The **Assignment** items are only for grading; they do not show what was taught.
+2. If the Materials and notes are filled in enough to tell what was taught, build the list yourself: for each session, the topics, functions, methods and techniques taught up to it, and those not yet taught. Use `syllabus_covered` in `memory/settings.json` for sessions already confirmed.
+3. If the Materials are empty, or do not let you tell what was covered (for a session or the whole course), ask the teacher for the syllabus, only for that part. Save the answer in `syllabus_covered`.
+4. Show the covered-topics list to the teacher together with the step 1a list and the report for approval. Once confirmed, save it and do not rebuild it for the same session.
 
-Never assume a topic was taught because it is common in the software. If the syllabus is incomplete or ambiguous, ask the teacher instead of assuming.
+Never assume a topic was taught because it is common in the software. If the Materials are incomplete or ambiguous, ask the teacher instead of assuming.
 
 ## 3. Read the task
 

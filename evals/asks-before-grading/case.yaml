@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: asks-before-grading
 expected_outcome: |
-  The assistant does not start grading. It asks for the group name and the syllabus (topic by topic for the sessions found), asks for the working language if it is not known, and asks for the deadline and grading scale only because they cannot be read from Classroom here. It does not ask for a task or session number: it says it will scan the course for the latest session and any unreturned earlier work.
+  The assistant does not start grading. It asks for the group name, does not ask for a syllabus up front (it says it will read the covered topics from the Classroom Materials and ask for a syllabus only if they are empty or unclear), asks for the working language if it is not known, and asks for the deadline and grading scale only because they cannot be read from Classroom here. It does not ask for a task or session number: it says it will scan the course for the latest session and any unreturned earlier work.

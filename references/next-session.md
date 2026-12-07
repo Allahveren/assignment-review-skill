@@ -13,7 +13,7 @@ This step is optional. After the review is complete, offer it in one line. Start
 
 ## Ask the teacher first
 
-1. The topic of the next lesson (check it against the syllabus).
+1. The topic of the next lesson (check it against the covered topics).
 2. How many practice exercises and how many homework tasks (the number of parts changes the weight of each part, see grading).
 3. In which tool each one is, and how hard.
 
@@ -24,7 +24,7 @@ Ask for the counts the first times. When the teacher gives the same number repea
 ## Choosing topics (mixed)
 
 Combine two sources:
-- topics covered up to that day: from the syllabus and from `memory/` (group weak topics from the last reviews get extra weight);
+- topics covered up to that day: from Classroom Materials (or the syllabus if the teacher gave one) and from `memory/` (group weak topics from the last reviews get extra weight);
 - topics of the new session.
 
 Spread them so the tasks connect the old with the new instead of repeating one topic. Write the proposed topic list and agree it with the teacher before writing any task. If the teacher changes it, save the decision in `memory/decisions.json`.

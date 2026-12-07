@@ -37,7 +37,7 @@ Each item of `earlier_sessions` (one student, one earlier session; the student m
 
 ## memory/ (local only, created by `scripts/init_memory.py`)
 
-- `settings.json`: `language`, `grading_scale` (`max_points`, `rounding_step`, bands, weights or rubric notes; per group or task if they differ), `sql_dialect`, `ai_service_approved` (with the service name), `code_execution_approved`, `missing_policy`, `late_penalty` (`after_hours`, `points`; default 24 and 1), `syllabus_covered` (group, then session, then the topics covered up to it).
+- `settings.json`: `language`, `grading_scale` (`max_points`, `rounding_step`, bands, weights or rubric notes; per group or task if they differ), `sql_dialect`, `ai_service_approved` (with the service name), `code_execution_approved`, `missing_policy`, `late_penalty` (`after_hours`, `points`; default 24 and 1), `syllabus_covered` (group, then session, then the topics covered up to it; read from Classroom Materials, or given by the teacher if Materials are not enough).
 - `decisions.json`: the teacher's rulings: `date`, `situation`, `decision`, `scope` (`task`, `group`, `always`).
 - `students.json`: group, then student, then a profile: scores by session, performance by topic, strong and weak areas, recurring mistakes (with the sessions they appeared in), careless vs conceptual notes, solution patterns, submission habits, previous recommendations.
 - `rubric_bank.json`: per task, expected answers and accepted alternatives.
