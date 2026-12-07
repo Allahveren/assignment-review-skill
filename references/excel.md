@@ -7,4 +7,4 @@
 - Look for: hard-coded numbers instead of references, missing absolute references, merged cells that break ranges, hidden sheets/rows, values pasted over formulas.
 - Copying signals: identical unusual formulas, identical mistakes, identical file metadata (author, created/modified time), identical sheet or named-range names.
 - Report each issue with sheet and cell address, and a small image of the cell when possible.
-- Macros (`.xlsm`): never open with macros enabled on the teacher's Excel. Read VBA statically or run it in a sandboxed copy (see `references/security.md`). Auto-run macros and shell calls are a stop-and-tell case.
+- Macros (`.xlsm`): never open with macros enabled on the teacher's Excel. Read VBA statically only; never run it (see `references/security.md`). Auto-run macros and shell calls are a stop-and-tell case.
