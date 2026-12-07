@@ -107,7 +107,7 @@ The skill is modular. To support a new tool (R, Google Sheets, Tableau, JavaScri
 
 ## Install
 
-Copy the whole skill folder (`SKILL.md` and `references/`) into your tool's skills folder as `assignment-review/` (for Claude Code: `~/.claude/skills/assignment-review/`).
+Copy the whole skill folder (`SKILL.md`, `references/`, `scripts/` and `assets/`) into your tool's skills folder as `assignment-review/` (for Claude Code: `~/.claude/skills/assignment-review/`).
 
 ## Memory
 
@@ -122,5 +122,6 @@ On first use the skill creates a `memory/` folder in your working directory. It 
 - `evals/` - behaviour test cases with fictional data.
 - `tests/` - script tests.
 - `examples/sample_report.png` - sample report image (fictional data).
+- `LICENSE` - license.
 - `SECURITY.md` - security policy and how to report a problem.
 - `.gitignore` - keeps `memory/` and student work files out of the repository (only the fictional test data is allowed).
