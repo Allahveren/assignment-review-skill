@@ -13,7 +13,7 @@ Top level:
 - `session`: name of the latest session reviewed (used in the Session column).
 - `rounding_step`: optional; default 0.5 when `max_points` is 10 or less, otherwise 1.
 - `part_weights`: optional list, one weight per part, when the teacher weights parts differently; default equal weights. Weights are relative (they are scaled to `max_points`).
-- `late_penalty`: optional rule `{"after_hours": 24, "points": 1}` (points on a 10-point scale; other scales deduct points x max_points / 10). Defaults as shown.
+- `late_penalty`: optional rule `{"after_hours": 24, "points": 1}` (points on a 10-point scale; other scales deduct points x max_points / 10, rounded to the rounding step). Defaults as shown.
 - `bonus_max`: optional; points available for bonus tasks, scored separately.
 - `roster`: the full student list of the group.
 - `earlier_sessions`: optional list of reviewed work from earlier sessions that was not returned in Classroom (see below).

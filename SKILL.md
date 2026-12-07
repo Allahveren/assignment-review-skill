@@ -23,8 +23,8 @@ Input: "Check group A." The assistant scans Classroom, finds the latest session 
 
 Copy this list and tick it off as you go:
 - [ ] Memory ready, saved preferences loaded (0)
-- [ ] Connector working; group, syllabus and missing preferences asked (1)
-- [ ] Classroom scanned: latest session and unreturned earlier work, confirmed by the teacher (1a)
+- [ ] Connector working; group and missing preferences asked (1)
+- [ ] Classroom scanned, syllabus asked per session, list confirmed by the teacher (1a)
 - [ ] Syllabus mapped: covered and not yet covered topics (2)
 - [ ] Task read word for word, requirements numbered (3)
 - [ ] Roster compared with submissions, statuses set (4)
@@ -50,9 +50,9 @@ The whole procedure (steps 1 and 1a, then the rest) runs again every time the sk
 
 **Every call (never skip):**
 - the group name;
-- the syllabus, topic by topic: for each session found, which topics were covered up to it. Save the answers in `memory/settings.json` (`syllabus_covered`) and do not ask again for a session already saved; ask only for new sessions or changes.
+- the syllabus, topic by topic, asked right after the scan in step 1a: for each session found, which topics were covered up to it. Save the answers in `memory/settings.json` (`syllabus_covered`) and do not ask again for a session already saved; ask only for new sessions or changes.
 
-**Only when missing or not saved** (otherwise use `memory/settings.json` and say so in one line): communication language, `missing_policy`, tool and its version or SQL dialect, special grading requirements, rounding policy and bands.
+**Only when missing or not saved** (otherwise use `memory/settings.json` and say so in one line): communication language, `missing_policy` (`zero`: non-submitters get 0, the default; `blank`: no grade is entered), tool and its version or SQL dialect, special grading requirements, rounding policy and bands.
 
 **Read from Classroom, do not ask:** each assignment carries its maximum points (10, 100 and so on) and its due date; use them. Ask for a deadline only when an assignment has none, and for the scale only when Classroom does not show it or the work is not in Classroom.
 

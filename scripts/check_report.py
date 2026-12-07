@@ -112,7 +112,7 @@ def check_record(s, cfg, weights, n_parts, problems, roster_member):
     bad = [p for p in parts if p not in allowed]
     if bad:
         problems.append(f"{name}: part shares must be one of {sorted(allowed)}, found {bad}.")
-    penalty = late_penalty(s, cfg["rule"], max_points)
+    penalty = round_step(late_penalty(s, cfg["rule"], max_points), step)
     if (s.get("late_penalty") or 0) != penalty:
         problems.append(f"{name}: late_penalty should be {penalty} (late_hours {s.get('late_hours')}, rule {cfg['rule']}, max {max_points}).")
     if status == "not_submitted":

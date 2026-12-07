@@ -29,7 +29,8 @@ def make_plan(results: dict) -> dict:
         entries.append(entry)
     for e in results.get("earlier_sessions", []):  # grades for earlier assignments; each goes to its own Classroom assignment
         entries.append({"student": e["name"], "session": e["session"], "comment": e.get("feedback", ""), "status": e["status"],
-                        "max_points": e.get("max_points", results.get("max_points", 10)), "rounding_step": e.get("rounding_step"), "grade": e["score"]})
+                        "max_points": e.get("max_points", results.get("max_points", 10)), "rounding_step": e.get("rounding_step"),
+                        "grade": None if e["status"] in NO_GRADE or (e["status"] == "not_submitted" and results.get("missing_policy") == "blank") else e["score"]})
     return {"max_points": results.get("max_points", 10), "rounding_step": results.get("rounding_step"), "approved": False, "roster": names, "entries": entries}
 
 
