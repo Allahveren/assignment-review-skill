@@ -23,7 +23,7 @@ Input: "Check group A." The assistant scans Classroom, finds the latest session 
 
 Copy this list and tick it off as you go:
 - [ ] Memory ready, saved preferences loaded (0)
-- [ ] Connector working; group and missing preferences asked (1)
+- [ ] Connector working; Google account confirmed by the teacher; group and missing preferences asked (1)
 - [ ] Classroom scanned, list confirmed by the teacher (1a)
 - [ ] Covered topics read from Classroom Materials (syllabus asked only if they are not enough), confirmed by the teacher (2)
 - [ ] Task read word for word, requirements numbered (3)
@@ -46,7 +46,11 @@ Run `python3 scripts/init_memory.py`. It creates `memory/` in the working direct
 
 ## 1. What to ask
 
-The whole procedure (steps 1 and 1a, then the rest) runs again every time the skill is called. First make sure the Google Drive / Classroom connector works. Then ask:
+The whole procedure (steps 1 and 1a, then the rest) runs again every time the skill is called. First make sure the Google Drive / Classroom connector works. Then confirm the Google account, before anything else is read:
+
+**Account check (always first, never skip):** show the e-mail of the Google account the connector or the browser is signed in to and ask: "Are your groups in this account?" Do not continue until the teacher says yes. If the answer is no, ask the teacher to sign in with the account that holds the groups (a separate Chrome profile for course work is the easiest way) and check again. If the group is not found or Classroom looks empty, say first that this is probably the wrong account, before suspecting anything else. Never guess an account and never switch it yourself.
+
+Then ask:
 
 **Every call (never skip):**
 - the group name;

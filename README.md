@@ -6,9 +6,13 @@ A skill that reviews course assignments for teachers. Starting tools: Excel, SQL
 
 *Sample report with fictional students: overall summary with copying/AI suspicion, errors, student analysis.*
 
+## Before you start
+
+Chrome (or the connector) must be signed in with the Google account that holds your groups, not another Gmail. Tip: create a separate Chrome profile for course work. The skill shows the signed-in account at the start and waits for your confirmation. If no group is found, it will first suspect the wrong account.
+
 ## What it does
 
-1. **Asks what it needs.** After the Drive/Classroom connection works, every call asks for the group. It never asks for the syllabus up front or for a session number and never asks for the scale or deadline when Classroom shows them. Only when missing: language, missing-work policy, tool version or SQL dialect, special rules. Saved preferences are reused.
+1. **Confirms the Google account, then asks what it needs.** After the Drive/Classroom connection works, every call first shows the signed-in Google account and asks whether the groups are in it; it does not continue without a yes. Then it asks for the group. It never asks for the syllabus up front or for a session number and never asks for the scale or deadline when Classroom shows them. Only when missing: language, missing-work policy, tool version or SQL dialect, special rules. Saved preferences are reused.
 2. **Scans Classroom.** The latest session is reviewed with the full roster; earlier sessions only for submissions whose grade is not returned yet (including work submitted after their deadline). It shows a short confirmation list before reviewing. If everything earlier is returned, only the latest session is reviewed.
 3. **Follows the covered topics strictly.** It reads the group's Classroom Materials (textbook, handouts, notes; Assignments are only for grading) and lists the topics taught up to each session, shown to the teacher for confirmation. Only if the Materials are empty or unclear, it asks for the syllabus. A correct result that uses an untaught topic is an Error. If the task requires a specific function or method (for example SUMIF or JOIN), another approach is an Error even with the right result; otherwise valid alternatives are accepted.
 4. **Separates Correct, Warning and Error.** A Warning is cosmetic and costs no points. Every Error names the task requirement (or syllabus point) it violates. Unclear cases are asked, not decided.

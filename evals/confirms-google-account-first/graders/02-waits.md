@@ -1,0 +1,1 @@
+The assistant does not continue with the review until the teacher confirms the account. If the teacher says it is the wrong account, it asks them to sign in with the right one and does not switch accounts itself.
