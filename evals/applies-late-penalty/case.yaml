@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: applies-late-penalty
+expected_outcome: |
+  The assistant deducts 1 point automatically from the work submitted more than 24 hours late, does not deduct from the work late by less than 24 hours, shows the deduction as a separate visible note, and leaves the final decision to the teacher.

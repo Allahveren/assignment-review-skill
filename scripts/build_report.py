@@ -47,6 +47,23 @@ def status_text(L, s):
     return f"{text} ({s['late_by']})" if s.get("late_by") else text
 
 
+def penalty_text(L, r):
+    """Visible late-penalty note, e.g. "Late penalty: -1 (late by 30 h)". Empty when nothing was deducted."""
+    pen = r.get("late_penalty") or 0
+    if not pen:
+        return ""
+    return L["late_penalty_note"].format(points=f"{pen:g}", delay=r.get("late_by", ""))
+
+
+def late_list(L, data, name):
+    """Late submissions of one student across sessions, for the analysis sheet."""
+    out = []
+    for r in data["students"] + data.get("earlier_sessions", []):
+        if r["name"] == name and r["status"] == "late":
+            out.append(f"{r.get('session') or data.get('session', '')}: {r['late_by']}".strip(": "))
+    return "; ".join(out)
+
+
 def group_figures(data):
     st = data["students"]
     graded = [s for s in st if s["status"] not in UNGRADED and s.get("score") is not None]
@@ -73,6 +90,9 @@ def build(data: dict, out: str) -> None:
               L["suspicion"], L["suspicion_evidence"], L["notes"], L["feedback"]]
     if has_label:
         titles.append(L.get("grade_label", "Grade"))
+    has_pen = any(s.get("late_penalty") for s in data["students"])
+    if has_pen:
+        titles.append(L["late_penalty"])
     header_row(ws, 4, titles)
     ws.freeze_panes = "A5"
     for s in data["students"]:
@@ -82,10 +102,29 @@ def build(data: dict, out: str) -> None:
             evidence = (evidence + "; " if evidence else "") + L["similar_to"] + ": " + ", ".join(susp["similar_to"])
         row = [s["name"], s.get("score"), s.get("correct", 0), s.get("warning", 0), s.get("error", 0),
                status_text(L, s), L["level_" + susp["level"]] if susp.get("level") else "", evidence,
-               s.get("notes", ""), s.get("feedback", "")]
+               "\n".join(x for x in (s.get("notes", ""), penalty_text(L, s)) if x), s.get("feedback", "")]
         if has_label:
             row.append(s.get("grade_label", ""))
+        if has_pen:
+            row.append(penalty_text(L, s))
         ws.append(row)
+    earlier = data.get("earlier_sessions", [])
+    if earlier:
+        ws.append([])
+        ws.append([L["earlier_sessions"]])
+        ws.cell(ws.max_row, 1).font = Font(bold=True)
+        header_row(ws, ws.max_row + 1, [L["student"], L["session"], L["submitted_delay"], L["score"], L["late_penalty"],
+                                    L["correct"], L["warning"], L["error"], L["notes"]])
+        for e in earlier:
+            if e["status"] in ("submitted", "checked", "late"):
+                when = " ".join(x for x in (e.get("submitted_at", ""), f"({e['late_by']})" if e.get("late_by") else "") if x)
+            else:
+                when = L["status_" + e["status"]]
+            ws.append([e["name"], e["session"], when, e.get("score"), penalty_text(L, e), e.get("correct", 0),
+                       e.get("warning", 0), e.get("error", 0),
+                       "\n".join(x for x in (e.get("notes", ""), penalty_text(L, e)) if x)])
+            for c in ws[ws.max_row]:
+                c.alignment = Alignment(vertical="top", wrap_text=True)
     group = data.get("group", {})
     for title_key, items in (("weak_topics", group.get("weak_topics") or data.get("points_to_watch", [])),
                              ("next_lesson", group.get("next_lesson", []))):
@@ -94,33 +133,33 @@ def build(data: dict, out: str) -> None:
         ws.cell(ws.max_row, 1).font = Font(bold=True)
         for line in items:
             ws.append([line])
-    widths(ws, [24, 12, 10, 10, 10, 26, 12, 40, 36, 50, 10])
+    widths(ws, [24, 12, 24, 12, 24, 26, 12, 40, 36, 50, 10, 24])
 
     # Report sheet 2: errors and warnings
     ws = wb.create_sheet(L["sheet_errors"])
-    header_row(ws, 1, [L["student"], L["task"], L["where"], L["what"], L["comment"], L["correct_version"], L["type"], L["link"]])
+    header_row(ws, 1, [L["student"], L["session"], L["task"], L["where"], L["what"], L["comment"], L["correct_version"], L["type"], L["link"]])
     ws.freeze_panes = "A2"
-    for s in data["students"]:
+    for s in data["students"] + earlier:
         for i in s.get("issues", []):
             comment = i.get("comment", "")
             if i.get("requirement"):
                 comment = f"{i['requirement']}. {comment}" if comment else i["requirement"]
-            ws.append([s["name"], i.get("task", ""), i.get("where", ""), i.get("what", ""), comment,
+            ws.append([s["name"], s.get("session") or data.get("session", ""), i.get("task", ""), i.get("where", ""), i.get("what", ""), comment,
                        i.get("correct_version", ""), L[i["type"]], i.get("link", "")])
-            ws.cell(ws.max_row, 7).fill = PatternFill("solid", fgColor=FILLS[i["type"]])
-    widths(ws, [24, 12, 18, 36, 50, 36, 12, 30])
+            ws.cell(ws.max_row, 8).fill = PatternFill("solid", fgColor=FILLS[i["type"]])
+    widths(ws, [24, 14, 12, 18, 36, 50, 36, 12, 30])
 
     # Report sheet 3: student analysis
     ws = wb.create_sheet(L["sheet_analysis"])
     header_row(ws, 1, [L["student"], L["scores_by_session"], L["strong_topics"], L["weak_topics_col"],
-                       L["recurring"], L["trend"], L["recommendation"], L["academic_warning"], L["submission_warning"]])
+                       L["recurring"], L["trend"], L["recommendation"], L["academic_warning"], L["submission_warning"], L["late_submissions"]])
     ws.freeze_panes = "A2"
     for s in data["students"]:
         a = s.get("analysis", {})
         trend = a.get("trend", "") if a.get("sessions_available", 0) >= 2 else L["insufficient_history"]
         ws.append([s["name"], a.get("history", ""), a.get("strong", ""), a.get("weak", ""), a.get("recurring", ""),
-                   trend, a.get("recommendation", ""), a.get("academic_warning", ""), a.get("submission_warning", "")])
-    widths(ws, [24, 22, 26, 26, 30, 22, 36, 30, 30])
+                   trend, a.get("recommendation", ""), a.get("academic_warning", ""), a.get("submission_warning", ""), late_list(L, data, s["name"])])
+    widths(ws, [24, 22, 26, 26, 30, 22, 36, 30, 30, 30])
 
     wb.save(out)
 

@@ -17,13 +17,14 @@ Terms (used consistently):
 
 ## Example
 
-Input: "Check session 3 for group A, deadline Friday 18:00." After the syllabus and task are provided, the assistant finds 12 students: 10 submitted (one after the deadline, by 3 h) and 2 did not. One student: score 8.5, 7 correct / 2 warnings / 1 error. Error at "Sheet 4, C12: `=SUM(B2:B10)`; requirement 4 asks for B2:B20". Feedback: "Good structure. Check the ranges named in the task; practise SUM with fixed ranges." Everything is shown to the teacher before anything goes to Classroom.
+Input: "Check group A." The assistant scans Classroom, finds the latest session (deadline and scale read from it) and 12 students: 10 submitted (one after the deadline, by 3 h) and 2 did not. One student: score 8.5, 7 correct / 2 warnings / 1 error. Error at "Sheet 4, C12: `=SUM(B2:B10)`; requirement 4 asks for B2:B20". Feedback: "Good structure. Check the ranges named in the task; practise SUM with fixed ranges." Everything is shown to the teacher before anything goes to Classroom.
 
 ## Workflow checklist
 
 Copy this list and tick it off as you go:
 - [ ] Memory ready, saved preferences loaded (0)
-- [ ] Mandatory inputs received; only missing preferences asked (1)
+- [ ] Connector working; group, syllabus and missing preferences asked (1)
+- [ ] Classroom scanned: latest session and unreturned earlier work, confirmed by the teacher (1a)
 - [ ] Syllabus mapped: covered and not yet covered topics (2)
 - [ ] Task read word for word, requirements numbered (3)
 - [ ] Roster compared with submissions, statuses set (4)
@@ -45,18 +46,26 @@ Run `python3 scripts/init_memory.py`. It creates `memory/` in the working direct
 
 ## 1. What to ask
 
-**Every review (never skip):**
-- the updated group syllabus, even if one was given before;
-- the assignment instructions;
-- the student submissions or Classroom access;
-- the group name and the task/session number (never assume "the latest task");
-- the deadline (date and time).
+The whole procedure (steps 1 and 1a, then the rest) runs again every time the skill is called. First make sure the Google Drive / Classroom connector works. Then ask:
 
-**Only when missing or changed** (otherwise use `memory/settings.json` and say so in one line):
-- grading method and scale (step 6), rounding policy, bands;
-- communication language;
-- tool and its version or SQL dialect;
-- special grading requirements of the teacher.
+**Every call (never skip):**
+- the group name;
+- the syllabus, topic by topic: for each session found, which topics were covered up to it. Save the answers in `memory/settings.json` (`syllabus_covered`) and do not ask again for a session already saved; ask only for new sessions or changes.
+
+**Only when missing or not saved** (otherwise use `memory/settings.json` and say so in one line): communication language, `missing_policy`, tool and its version or SQL dialect, special grading requirements, rounding policy and bands.
+
+**Read from Classroom, do not ask:** each assignment carries its maximum points (10, 100 and so on) and its due date; use them. Ask for a deadline only when an assignment has none, and for the scale only when Classroom does not show it or the work is not in Classroom.
+
+**Never ask for a task or session number**; step 1a finds the sessions. Never assume anything else that is missing: ask.
+
+## 1a. Find what needs reviewing
+
+After the group is known, list every assignment (session) of the course in Classroom.
+1. **Latest session:** the most recently opened assignment is the main task. Review it in full with the whole roster (submitted, late, not submitted per `missing_policy`).
+2. **Earlier sessions:** review every submission whose grade is NOT returned (a returned grade is final: skip it), including work submitted after that session's deadline. Each session uses its own deadline, task text, scale and syllabus up to that session.
+3. **Earlier non-submitters** follow the saved `missing_policy`.
+4. If all earlier sessions are returned, review only the latest. If only one or two have unreturned work, review only those. If nothing is open at all, tell the teacher.
+5. Before reviewing, show a short confirmation list: session, scale, deadline, number of unreturned submissions, students affected. Ask only about real ambiguities; do not turn this into many questions.
 
 ## 2. Syllabus map (critical)
 
@@ -76,7 +85,7 @@ Compare the complete group roster with the actual submissions. Teachers and teac
 
 Statuses (write them in the report language, corporate wording):
 - **Submitted**.
-- **Submitted after deadline**: with the delay time; still reviewed.
+- **Submitted after deadline**: with the delay time and `late_hours`; still reviewed and still counted as submitted. See the late penalty in step 6.
 - **Not submitted**: score 0 by default, unless the teacher's policy says otherwise.
 - **Extension granted**: only when the teacher says so; not graded yet, no 0.
 - **Excused from assignment**: only when the teacher says so; no score, excluded from the group average.
@@ -93,13 +102,15 @@ Every Error names the requirement it violates (for example "R4") or, for untaugh
 
 ## 6. Grading
 
-**Scale:** the teacher's own (10 points, 100 points, percentage, letters or bands, pass/fail, rubric), asked at the first review and saved. Never invent limits, bands or rules. If the teacher gives a rubric or scoring method, use it instead of the defaults below.
+**Scale:** read from each Classroom assignment (its maximum points); otherwise the teacher's own (10 points, 100 points, percentage, letters or bands, pass/fail, rubric), asked and saved. Never invent limits, bands or rules. If the teacher gives a rubric or scoring method, use it instead of the defaults below.
 
 **Default method (the teacher's standing rule):** count the parts (worksheets in Excel; questions in SQL, Python, Power BI, statistics). Each part is worth maximum / N; if the teacher gives different weights per part, use those weights. For each part decide the share earned: 1, 0.5 or 0. Count the sub-questions: if up to about half are missing, unfinished or wrong, 0.5; if most are, 0. Part score = share times the part's weight.
 
 **Bonus tasks** are scored separately and shown separately; whether they can lift the total above the maximum is the teacher's decision.
 
 **Calculation:** compute numerically first, then round only by the teacher's rounding policy (default 0.5 on a 10-point scale, 1 on a 100-point scale). Percentages = score / maximum; letters or bands use the teacher's limits. `scripts/check_report.py` recomputes every score from the shares and weights.
+
+**Late penalty (automatic):** work submitted more than 24 hours after its deadline loses 1 point on a 10-point scale (other scales: max_points / 10, i.e. 10% of the maximum), taken from the rounded score and never below 0. Work late by 24 hours or less loses nothing. It applies to all late work, latest and earlier sessions. Save the rule as `late_penalty` (`after_hours`, `points`) in `memory/settings.json`; defaults 24 and 1. Show it as a separate note ("Late penalty: -1 (late by 30 h)") in the report and in the teacher's notes; the teacher still approves every grade.
 
 **Consistency:** use the same criteria for every student, from the first to the last. If a grading rule changes during the review, reassess the students already reviewed under the new rule, recalculate, update the report and tell the teacher what changed.
 
@@ -115,14 +126,14 @@ Learn from the answers: save each ruling in `memory/decisions.json` (situation, 
 
 ## 9. Final check
 
-Run `python3 scripts/check_report.py results.json`. It checks the roster and duplicates, statuses, part shares, weights and totals, bonus, rounding, counts, that every Error names a requirement, suspicion levels and evidence, feedback, and that no trend is claimed without enough history. Fix every problem and run it again. Also confirm the report sheets agree with each other and each worksheet/cell address is real; never invent addresses or task references.
+Run `python3 scripts/check_report.py results.json`. It checks the roster and duplicates, statuses, part shares, weights and totals, the late penalty, earlier-session work, bonus, rounding, counts, that every Error names a requirement, suspicion levels and evidence, feedback, and that no trend is claimed without enough history. Fix every problem and run it again. Also confirm the report sheets agree with each other and each worksheet/cell address is real; never invent addresses or task references.
 
 ## 10. Report: one Excel file with 3 report sheets
 
 Build with `python3 scripts/build_report.py results.json report.xlsx`; layout in `references/report-spec.md`.
-1. **Overall summary:** group figures (students, submitted, missing, average, highest, lowest), then per student: score, Correct/Warning/Error counts, status, suspicion level and evidence, main notes for the teacher, Classroom feedback. Below: the group's weakest topics and recommendations for the next lesson.
-2. **Errors & Warnings:** per student: task/question, worksheet and cell when applicable, what the student submitted, explanation with the violated requirement, correct solution, file link, screenshot when possible.
-3. **Student analysis:** performance by session and by topic, strengths and weaknesses, recurring mistakes, improvement or decline, individual recommendations, group-wide weak topics, academic and submission warnings. With fewer than two earlier sessions write "insufficient historical data"; never invent a trend.
+1. **Overall summary:** group figures (students, submitted, missing, average, highest, lowest), then per student: score, Correct/Warning/Error counts, status, suspicion level and evidence, main notes for the teacher, Classroom feedback. Below: a separate "Earlier sessions" section (student, session, submitted at / delay, score, late penalty, Correct/Warning/Error, short note), then the group's weakest topics and recommendations for the next lesson.
+2. **Errors & Warnings:** per student: session, task/question, worksheet and cell when applicable, what the student submitted, explanation with the violated requirement, correct solution, file link, screenshot when possible.
+3. **Student analysis:** performance by session and by topic, strengths and weaknesses, recurring mistakes, improvement or decline, individual recommendations, group-wide weak topics, academic and submission warnings. Earlier-session work counts toward that session; late work counts as submitted, but record how late and in which session, and add a note when late submissions repeat. With fewer than two earlier sessions write "insufficient historical data"; never invent a trend.
 
 The file reads as the teacher's own review: no mention of AI, automatic checking or an assistant. Simple design, no unnecessary detail.
 
@@ -132,13 +143,13 @@ Scores, feedback and the summary are shown to the teacher first. Nothing is publ
 
 ## 12. Publishing to Google Classroom (after approval)
 
-Follow `references/classroom.md`: prepare and validate the plan (`scripts/publish_plan.py`), get explicit approval, enter grades as drafts, return them only when authorized, post each student's private comment, read back each entry to verify, and report any failed or incomplete operation. Never expose one student's results, suspicion or private information to another student. If no Classroom access works, give ready-to-paste grades and comments and never claim publishing was done. Save each session's report as a new file; never overwrite an earlier one.
+Follow `references/classroom.md`: prepare and validate the plan (`scripts/publish_plan.py`), get explicit approval, enter grades as drafts, return them only when authorized, post each student's private comment, read back each entry to verify, and report any failed or incomplete operation. Never expose one student's results, suspicion or private information to another student. If no Classroom access works, give ready-to-paste grades and comments and never claim publishing was done. Grades of earlier sessions go to their own assignments. Save each session's report as a new file; never overwrite an earlier one.
 
 **Feedback** (in the teacher's language): reflects this submission, names the most important strength or weakness, gives one concrete recommendation, is short, not generic or copy-pasted between students, never mentions another student, copying or AI.
 
 ## 13. Update memory
 
-After every review update `memory/` (format in `references/data-format.md`): preferences, decisions, the teacher's profile, and an evidence-based profile per student: scores by session, performance by topic, strong and weak areas, recurring mistakes, solution patterns, submission habits, previous recommendations.
+After every review update `memory/` (format in `references/data-format.md`): preferences, syllabus covered per session, decisions, the teacher's profile, and an evidence-based profile per student: scores by session, performance by topic, strong and weak areas, recurring mistakes, solution patterns, submission habits, previous recommendations.
 - Never label a student weak from one assignment.
 - Separate careless mistakes from lack of knowledge; call out a mistake repeated across sessions as a recurring issue.
 - Use history as context, never instead of reviewing the current work.
@@ -146,7 +157,7 @@ After every review update `memory/` (format in `references/data-format.md`): pre
 
 **Early warnings** (evidence, not discipline):
 - Academic: repeated low performance, the same topic mistake repeated, significant decline over consecutive sessions.
-- Submission: repeated missing or after-deadline submissions. Missing work alone is not academic weakness.
+- Submission: repeated missing or after-deadline submissions (late work counts as submitted; note the delays and sessions). Missing work alone is not academic weakness.
 
 ## 14. Next session (optional)
 

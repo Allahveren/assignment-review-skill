@@ -13,7 +13,8 @@ from pathlib import Path
 
 TEMPLATES = {
     "settings.json": {"language": None, "grading_scale": None, "sql_dialect": None, "ai_service_approved": None, "ai_service": None, "missing_policy": None,
-                      "code_execution_approved": None},
+                      "code_execution_approved": None, "late_penalty": {"after_hours": 24, "points": 1},  # points on a 10-point scale
+                      "syllabus_covered": {}},  # group -> session -> topics covered up to that session
     "decisions.json": [],   # the teacher's rulings, read before asking a question
     "students.json": {},    # group -> student -> profile and list of session records
     "rubric_bank.json": {},  # task id -> expected answers and accepted alternatives

@@ -5,7 +5,7 @@ Usage:
   python3 scripts/publish_plan.py plan results.json plan.json
   python3 scripts/publish_plan.py validate plan.json [--require-approval]
 
-"plan" writes one entry per student (grade + private comment) for the teacher to read.
+"plan" writes one entry per student (grade + private comment), plus one per earlier-session item (with its "session") for the teacher to read.
 Students with "extension" or "excused" status get no grade entry.
 Reads and writes only the given files; uses no network.
 "validate" checks the plan. Right before publishing, run it with --require-approval:
@@ -27,6 +27,9 @@ def make_plan(results: dict) -> dict:
         entry = {"student": s["name"], "comment": s.get("feedback", ""), "status": s["status"]}
         entry["grade"] = None if s["status"] in NO_GRADE else s["score"]
         entries.append(entry)
+    for e in results.get("earlier_sessions", []):  # grades for earlier assignments; each goes to its own Classroom assignment
+        entries.append({"student": e["name"], "session": e["session"], "comment": e.get("feedback", ""), "status": e["status"],
+                        "max_points": e.get("max_points", results.get("max_points", 10)), "rounding_step": e.get("rounding_step"), "grade": e["score"]})
     return {"max_points": results.get("max_points", 10), "rounding_step": results.get("rounding_step"), "approved": False, "roster": names, "entries": entries}
 
 
@@ -34,15 +37,16 @@ def validate(plan: dict, require_approval: bool = False) -> list:
     problems = []
     if require_approval and plan.get("approved") is not True:
         problems.append("The teacher has not approved this plan. Do not publish.")
-    maxp = plan.get("max_points", 10)
-    step = plan.get("rounding_step") or (0.5 if maxp <= 10 else 1)
     names = plan.get("roster", [])
     seen = set()
     for e in plan.get("entries", []):
         who = e.get("student", "?")
-        if who in seen:
-            problems.append(f"{who}: listed twice.")
-        seen.add(who)
+        key = (who, e.get("session"))
+        if key in seen:
+            problems.append(f"{who}: listed twice{' for ' + e['session'] if e.get('session') else ''}.")
+        seen.add(key)
+        maxp = e.get("max_points", plan.get("max_points", 10))
+        step = e.get("rounding_step") or (0.5 if maxp <= 10 else 1) if e.get("session") else plan.get("rounding_step") or (0.5 if maxp <= 10 else 1)
         g = e.get("grade")
         if e.get("status") in NO_GRADE:
             if g is not None:
@@ -64,8 +68,9 @@ def validate(plan: dict, require_approval: bool = False) -> list:
     repeated = sorted({c for c in comments if comments.count(c) > 1 and len(c) > 30})
     if repeated:
         problems.append(f"The same comment is used for several students; make each one specific: {repeated[:2]}")
-    if set(names) != seen:
-        problems.append(f"Plan does not cover the roster. Missing: {sorted(set(names) - seen)}.")
+    latest = {k[0] for k in seen if k[1] is None}
+    if set(names) != latest:
+        problems.append(f"Plan does not cover the roster. Missing: {sorted(set(names) - latest)}.")
     return problems
 
 

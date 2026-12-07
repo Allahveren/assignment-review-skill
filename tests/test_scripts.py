@@ -246,5 +246,87 @@ class Scripts(unittest.TestCase):
             self.assertIn("memory/", (Path(tmp) / ".gitignore").read_text())
 
 
+class LatePenaltyAndEarlierSessions(unittest.TestCase):
+    def earlier(self, d, name):
+        return next(e for e in d["earlier_sessions"] if e["name"] == name)
+
+    def test_more_than_24h_late_is_penalised(self):
+        d = data()
+        e = self.earlier(d, "Aysel Guliyeva")
+        e["score"], e["late_penalty"] = 9.5, 0  # forgot the deduction
+        problems = check(d)
+        self.assertTrue(has(problems, "late_penalty should be 1"))
+        self.assertTrue(has(problems, "should be 8.5"))
+
+    def test_up_to_24h_late_has_no_penalty(self):
+        d = data()
+        e = self.earlier(d, "Rashad Aliyev")
+        e["late_hours"] = 24
+        self.assertEqual(check(d), [])
+        e["late_hours"], e["late_penalty"], e["score"] = 24.5, 1, 9
+        self.assertEqual(check(d), [])
+
+    def test_penalty_scales_and_never_below_zero(self):
+        d = data()
+        e = self.earlier(d, "Aysel Guliyeva")
+        e["max_points"], e["score"], e["late_penalty"] = 100, 84, 10  # 7.5/8 of 100 rounds to 94, minus 10% of the scale
+        self.assertEqual(check(d), [])
+        e["part_scores"] = [0] * 8
+        e["correct"], e["error"], e["issues"] = 0, 0, []
+        e["score"] = 0
+        self.assertEqual(check(d), [])  # 0 - 10 stays 0
+
+    def test_custom_rule_from_settings(self):
+        d = data()
+        d["late_penalty"] = {"after_hours": 48, "points": 2}
+        self.assertTrue(has(check(d), "late_penalty should be 0"))
+
+    def test_late_needs_numeric_hours(self):
+        d = data()
+        del student(d, "Aysel Guliyeva")["late_hours"]
+        self.assertTrue(has(check(d), "numeric late_hours"))
+
+    def test_repeated_late_needs_submission_warning(self):
+        d = data()
+        student(d, "Aysel Guliyeva")["analysis"]["submission_warning"] = ""
+        self.assertTrue(has(check(d), "repeated late submissions"))
+
+    def test_earlier_work_must_be_in_roster(self):
+        d = data()
+        self.earlier(d, "Rashad Aliyev")["name"] = "Unknown Person"
+        self.assertTrue(has(check(d), "not in the roster"))
+
+    def test_earlier_work_needs_session(self):
+        d = data()
+        del self.earlier(d, "Rashad Aliyev")["session"]
+        self.assertTrue(has(check(d), "no session name"))
+
+    def test_plan_has_earlier_entries_and_validates(self):
+        plan = make_plan(data())
+        earlier = [e for e in plan["entries"] if e.get("session")]
+        self.assertEqual(len(earlier), 2)
+        self.assertEqual(validate(plan), [])
+
+    def test_report_has_earlier_section_session_column_and_penalty(self):
+        try:
+            import openpyxl
+        except ImportError:
+            self.skipTest("openpyxl not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "r.xlsx"
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_report.py"),
+                                str(ROOT / "assets" / "results_example.json"), str(out)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            wb = openpyxl.load_workbook(out)
+            summary = [[c for c in row] for row in wb.worksheets[0].iter_rows(values_only=True)]
+            flat = [str(c) for row in summary for c in row if c is not None]
+            self.assertIn("Earlier sessions", flat)
+            self.assertTrue(any("Late penalty: -1 (late by 30 h)" in c for c in flat))
+            errors = list(wb.worksheets[1].iter_rows(values_only=True))
+            self.assertEqual(errors[0][1], "Session")
+            self.assertEqual({row[1] for row in errors[1:]}, {"Session 4", "Session 3", "Session 2"})
+            self.assertEqual([c.value for c in wb.worksheets[0][2]][:6], [5, 3, 1, 6.88, 9.5, 0])  # earlier work leaves group figures alone
+
+
 if __name__ == "__main__":
     unittest.main()
