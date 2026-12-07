@@ -85,16 +85,11 @@ class Scoring(unittest.TestCase):
 
 
 class Statuses(unittest.TestCase):
-    def test_missing_gets_zero_by_default(self):  # scenario 9
+    def test_missing_has_no_score(self):  # scenario 9
         d = data()
-        student(d, "Tural Ismayilov")["score"] = None
-        self.assertTrue(has(check(d), "score should be 0"))
-
-    def test_missing_blank_policy(self):
-        d = data()
-        d["missing_policy"] = "blank"
-        student(d, "Tural Ismayilov")["score"] = None
         self.assertEqual(check(d), [])
+        student(d, "Tural Ismayilov")["score"] = 0
+        self.assertTrue(has(check(d), "must have no score"))
 
     def test_late_needs_delay(self):  # scenario 10
         d = data()
@@ -267,7 +262,7 @@ class Scripts(unittest.TestCase):
             wb = openpyxl.load_workbook(out)
             self.assertEqual(len(wb.sheetnames), 3)
             figures = [c.value for c in wb.worksheets[0][2]][:6]
-            self.assertEqual(figures, [5, 3, 1, 6.88, 9.5, 0])  # extension excluded from the average
+            self.assertEqual(figures, [5, 3, 1, 9.17, 9.5, 8.5])  # extension and not submitted excluded from the average
 
     def test_build_report_neutralizes_formula_injection(self):
         try:
@@ -392,7 +387,7 @@ class LatePenaltyAndEarlierSessions(unittest.TestCase):
             errors = list(wb.worksheets[1].iter_rows(values_only=True))
             self.assertEqual(errors[0][1], "Session")
             self.assertEqual({row[1] for row in errors[1:]}, {"Session 4", "Session 3", "Session 2"})
-            self.assertEqual([c.value for c in wb.worksheets[0][2]][:6], [5, 3, 1, 6.88, 9.5, 0])  # earlier work leaves group figures alone
+            self.assertEqual([c.value for c in wb.worksheets[0][2]][:6], [5, 3, 1, 9.17, 9.5, 8.5])  # earlier work leaves group figures alone
 
 
 class WorkDir(unittest.TestCase):

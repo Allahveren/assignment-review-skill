@@ -25,7 +25,7 @@ Each item of `students`:
 - `late_by` (text, for example "30 h") and `late_hours` (number above 0): both required for `late`.
 - `late_penalty`: points deducted for lateness (0 when `late_hours` is not above `after_hours`). `score` = rounded score minus `late_penalty`, never below 0; `check_report.py` verifies both.
 - `part_scores`: share earned per part, each 0, 0.5 or 1 (or 0.25/0.75 only if the teacher's rubric allows quarter steps; set `allowed_shares` at top level then). Same length for every graded student. Not needed for `extension` and `excused`.
-- `score`: max_points x weighted share, rounded to the step. `null` for `extension` and `excused`. 0 for `not_submitted` unless `missing_policy` at top level is `"blank"`.
+- `score`: max_points x weighted share, rounded to the step. `null` for `extension` and `excused`. `null` for `not_submitted` too (no grade is entered; the teacher decides).
 - `bonus_share` (0 to 1) and `bonus_points` when `bonus_max` is set.
 - `correct`, `warning`, `error`: counts; warning and error counts must match `issues`.
 - `issues[]`: `type` (`warning` or `error`), `task`, `where`, `what`, `comment`, `requirement` (required for errors: the task requirement such as "R4", or "Syllabus: <topic> not yet taught"), `correct_version`, `link`.
@@ -37,7 +37,7 @@ Each item of `earlier_sessions` (one student, one earlier session; the student m
 
 ## memory/ (local only, created by `scripts/init_memory.py`)
 
-- `settings.json`: `language`, `grading_scale` (`max_points`, `rounding_step`, bands, weights or rubric notes; per group or task if they differ), `sql_dialect`, `ai_service_approved` (with the service name), `code_execution_approved`, `missing_policy`, `late_penalty` (`after_hours`, `points`; default 24 and 1), `syllabus_covered` (group, then session, then the topics covered up to it; read from Classroom Materials, or given by the teacher if Materials are not enough).
+- `settings.json`: `language`, `grading_scale` (`max_points`, `rounding_step`, bands, weights or rubric notes; per group or task if they differ), `sql_dialect`, `ai_service_approved` (with the service name), `code_execution_approved`, `late_penalty` (`after_hours`, `points`; default 24 and 1), `syllabus_covered` (group, then session, then the topics covered up to it; read from Classroom Materials, or given by the teacher if Materials are not enough).
 - `decisions.json`: the teacher's rulings: `date`, `situation`, `decision`, `scope` (`task`, `group`, `always`).
 - `students.json`: group, then student, then a profile: scores by session, performance by topic, strong and weak areas, recurring mistakes (with the sessions they appeared in), careless vs conceptual notes, solution patterns, submission habits, previous recommendations.
 - `rubric_bank.json`: per task, expected answers and accepted alternatives.

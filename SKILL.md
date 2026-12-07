@@ -55,7 +55,7 @@ Then ask:
 **Every call (never skip):**
 - the group name;
 
-**Only when missing or not saved** (otherwise use `memory/settings.json` and say so in one line): communication language, `missing_policy` (`zero`: non-submitters get 0, the default; `blank`: no grade is entered), tool and its version or SQL dialect, special grading requirements, rounding policy and bands.
+**Only when missing or not saved** (otherwise use `memory/settings.json` and say so in one line): communication language, tool and its version or SQL dialect, special grading requirements, rounding policy and bands.
 
 **Read from Classroom, do not ask:** each assignment carries its maximum points (10, 100 and so on) and its due date; use them. Ask for a deadline only when an assignment has none, and for the scale only when Classroom does not show it or the work is not in Classroom.
 
@@ -64,9 +64,9 @@ Then ask:
 ## 1a. Find what needs reviewing
 
 After the group is known, list every assignment (session) of the course in Classroom.
-1. **Latest session:** the most recently opened assignment is the main task. Review it in full with the whole roster (submitted, late, not submitted per `missing_policy`).
+1. **Latest session:** the most recently opened assignment is the main task. Review it in full with the whole roster (submitted, late, not submitted).
 2. **Earlier sessions:** review every submission whose grade is NOT returned (a returned grade is final: skip it), including work submitted after that session's deadline. Each session uses its own deadline, task text, scale and covered topics up to that session.
-3. **Earlier non-submitters** follow the saved `missing_policy`.
+3. **Earlier non-submitters** are listed as not submitted; no grade is entered for them.
 4. If all earlier sessions are returned, review only the latest. If only one or two have unreturned work, review only those. If nothing is open at all, tell the teacher.
 5. Before reviewing, show a short confirmation list: session, scale, deadline, number of unreturned submissions, students affected. Ask only about real ambiguities; do not turn this into many questions.
 
@@ -91,7 +91,7 @@ Compare the complete group roster with the actual submissions. Teachers and teac
 Statuses (write them in the report language, corporate wording):
 - **Submitted**.
 - **Submitted after deadline**: with the delay time and `late_hours`; still reviewed and still counted as submitted. See the late penalty in step 6.
-- **Not submitted**: score 0 by default, unless the teacher's policy says otherwise.
+- **Not submitted**: no score and no grade is entered in Classroom (the teacher decides). Never ask what to write for non-submitters. Keep them in the list with this status and give the teacher the list as information at the very end.
 - **Extension granted**: only when the teacher says so; not graded yet, no 0.
 - **Excused from assignment**: only when the teacher says so; no score, excluded from the group average.
 

@@ -5,7 +5,7 @@ Contents: sheets, columns, design rules, feedback.
 Build the file with `scripts/build_report.py` from the checked results file. It creates 3 report sheets; all names and headers come from the `labels` in the results file (the teacher's language).
 
 1. **Overall summary**
-   - Group figures at the top: total students, submitted, missing, group average (graded students only; excused and extension excluded), highest, lowest. The script computes them; never type them by hand.
+   - Group figures at the top: total students, submitted, missing, group average (graded students only; excused, extension and not submitted excluded), highest, lowest. The script computes them; never type them by hand.
    - Table: Student, Score, Correct, Warning, Error, Status, Suspicion level, Evidence / similarity, Notes for the teacher, Classroom feedback (and Grade label when letters or bands are used).
    - Below the table, only when earlier-session work exists, a separate **Earlier sessions** section: Student, Session, Submitted at / delay, Score, Late penalty, Correct, Warning, Error, short note (empty when there is none). Group figures use the latest session only.
    - A late penalty is shown as its own note ("Late penalty: -1 (late by 30 h)") in the Late penalty column and in the teacher's notes; the score shown is the final one.

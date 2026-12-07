@@ -41,7 +41,6 @@ def check(data: dict) -> list:
     max_points = data.get("max_points", 10)
     step = data.get("rounding_step", 0.5 if max_points <= 10 else 1)
     allowed = set(data.get("allowed_shares", [0, 0.5, 1]))
-    missing_policy = data.get("missing_policy", "zero")
     roster = data.get("roster", [])
     students = data.get("students", [])
     names = [s.get("name") for s in students]
@@ -65,7 +64,7 @@ def check(data: dict) -> list:
         weights = [1] * n_parts
 
     rule = {**DEFAULT_LATE_RULE, **(data.get("late_penalty") or {})}
-    cfg = {"max_points": max_points, "step": step, "allowed": allowed, "policy": missing_policy, "rule": rule,
+    cfg = {"max_points": max_points, "step": step, "allowed": allowed, "rule": rule,
            "bonus_max": data.get("bonus_max")}
     for s in students:
         check_record(s, cfg, weights, n_parts, problems, roster_member=True)
@@ -98,7 +97,6 @@ def check(data: dict) -> list:
 def check_record(s, cfg, weights, n_parts, problems, roster_member):
     """Check one graded record: a student of the latest session or one earlier-session item."""
     max_points, step, allowed = cfg["max_points"], cfg["step"], cfg["allowed"]
-    missing_policy = cfg["policy"]
     name = s.get("name", "?") + ("" if roster_member else f" ({s.get('session')})")
     status = s.get("status")
     if status not in STATUSES:
@@ -118,9 +116,8 @@ def check_record(s, cfg, weights, n_parts, problems, roster_member):
     if status == "not_submitted":
         if any(parts):
             problems.append(f"{name}: not submitted but part shares are not zero.")
-        want = None if missing_policy == "blank" else 0
-        if s.get("score") != want:
-            problems.append(f"{name}: not submitted, score should be {want} under the '{missing_policy}' policy.")
+        if s.get("score") is not None:
+            problems.append(f"{name}: not submitted must have no score (null); the teacher decides what to enter.")
     else:
         raw = expected_score(parts, weights, max_points, step) if n_parts else 0
         want = max(0, raw - penalty)
