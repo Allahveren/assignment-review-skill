@@ -1,6 +1,8 @@
 # Google Classroom workflow
 
-Contents: reading, plan and approval, publishing, fallbacks.
+Contents: before you start, reading, plan and approval, publishing, fallbacks.
+
+**Before you start:** the connector or the signed-in Chrome must use the Google account that holds the groups. Show that account's e-mail and get the teacher's yes before reading anything (`SKILL.md` step 1). A separate Chrome profile for course work is recommended. If no course matches the group name, first report a probable wrong account. Do not write the e-mail into any file in the repository.
 
 1. **Read:** list all assignments of the course. For each, read the task text, the maximum points and the due date (use them; ask only when missing), and the student submissions (files, submission times, state).
    - **Returned** (grade already returned to the student): final, skip it.
