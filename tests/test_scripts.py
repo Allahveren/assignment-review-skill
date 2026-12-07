@@ -395,5 +395,32 @@ class LatePenaltyAndEarlierSessions(unittest.TestCase):
             self.assertEqual([c.value for c in wb.worksheets[0][2]][:6], [5, 3, 1, 6.88, 9.5, 0])  # earlier work leaves group figures alone
 
 
+class WorkDir(unittest.TestCase):
+    def test_new_then_clean(self):
+        import workdir
+        path = workdir.new()
+        (path / "student.xlsx").write_text("x")
+        self.assertEqual(workdir.clean(path), "")
+        self.assertFalse(path.exists())
+
+    def test_clean_refuses_unmarked_folder(self):
+        import workdir
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "report.xlsx").write_text("x")
+            self.assertIn("marker", workdir.clean(tmp))
+            self.assertTrue((Path(tmp) / "report.xlsx").exists())
+
+    def test_clean_refuses_when_cwd_inside(self):
+        import workdir
+        path = workdir.new()
+        old = os.getcwd()
+        try:
+            os.chdir(path)
+            self.assertIn("current directory", workdir.clean(path))
+        finally:
+            os.chdir(old)
+            workdir.clean(path)
+
+
 if __name__ == "__main__":
     unittest.main()

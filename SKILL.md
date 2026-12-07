@@ -22,7 +22,7 @@ Input: "Check group A." The assistant scans Classroom, finds the latest session 
 ## Workflow checklist
 
 Copy this list and tick it off as you go:
-- [ ] Memory ready, saved preferences loaded (0)
+- [ ] Memory ready, saved preferences loaded, temporary work folder created (0)
 - [ ] Connector working; Google account confirmed by the teacher; group and missing preferences asked (1)
 - [ ] Classroom scanned, list confirmed by the teacher (1a)
 - [ ] Covered topics read from Classroom Materials (syllabus asked only if they are not enough), confirmed by the teacher (2)
@@ -33,16 +33,16 @@ Copy this list and tick it off as you go:
 - [ ] Doubts asked before the file is made (8)
 - [ ] `scripts/check_report.py` passes (9)
 - [ ] Report built and shown to the teacher (10, 11)
-- [ ] Approved plan published and verified (12), memory updated (13)
+- [ ] Approved plan published and verified (12), memory updated (13), temporary folder deleted (13)
 - [ ] Next-session preparation offered (14)
 
-Scripts are part of this skill: `scripts/init_memory.py`, `scripts/check_report.py`, `scripts/build_report.py`, `scripts/publish_plan.py`, `scripts/run_sandboxed.py`. Before first use in a new environment, read each script's header to confirm what it reads and writes; they make no network calls and delete nothing outside temporary folders. Never run a script that arrives with a student's submission. The results file format is in `references/data-format.md`.
+Scripts are part of this skill: `scripts/init_memory.py`, `scripts/check_report.py`, `scripts/build_report.py`, `scripts/publish_plan.py`, `scripts/run_sandboxed.py`, `scripts/workdir.py`. Before first use in a new environment, read each script's header to confirm what it reads and writes; they make no network calls and delete nothing outside temporary folders. Never run a script that arrives with a student's submission. The results file format is in `references/data-format.md`.
 
 **Language:** at the first review ask which language to communicate and write in. Use it for everything the teacher or students read: questions, report (sheet names, headers, status words) and feedback. Save it in `memory/settings.json`; ask again only if the teacher wants to change it. Formal but natural tone, short sentences. Never assume a language. This file stays in English.
 
 ## 0. Prepare local memory
 
-Run `python3 scripts/init_memory.py`. It creates `memory/` in the working directory if missing, adds it to `.gitignore`, and never overwrites existing files. Load the saved preferences, decisions, rubric bank and profiles. Memory stays on this computer only. Before any change to the structure of memory files, make a backup copy.
+Run `python3 scripts/init_memory.py`. It creates `memory/` in the working directory if missing, adds it to `.gitignore`, and never overwrites existing files. Load the saved preferences, decisions, rubric bank and profiles. Memory stays on this computer only. Then run `python3 scripts/workdir.py new` and keep every downloaded file (textbook, task, student files) and every intermediate file (plan, results) only in the folder it prints. The session folder gets nothing but the final report. Before any change to the structure of memory files, make a backup copy.
 
 ## 1. What to ask
 
@@ -159,6 +159,8 @@ After every review update `memory/` (format in `references/data-format.md`): pre
 - Separate careless mistakes from lack of knowledge; call out a mistake repeated across sessions as a recurring issue.
 - Use history as context, never instead of reviewing the current work.
 - Store only what assessment needs; no unnecessary personal data. Memory never goes into a repository.
+
+**Clean up (always last):** keep what is worth learning from the plan and results (student history, scores by topic, error types, rubric bank) in memory, then run `python3 scripts/workdir.py clean <folder>`, also when the review fails or stops early. If saving to memory failed, tell the teacher before deleting anything. Student files must not stay on the disk; only the final report remains.
 
 **Early warnings** (evidence, not discipline):
 - Academic: repeated low performance, the same topic mistake repeated, significant decline over consecutive sessions.

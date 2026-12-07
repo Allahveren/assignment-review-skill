@@ -67,11 +67,12 @@ They need Python 3 and `openpyxl` (`pip install openpyxl`). Each script states i
 | `scripts/check_report.py` | Final check of the numbers: roster, part scores, totals, late marks, counts |
 | `scripts/build_report.py` | Builds the 3-sheet Excel report in the teacher's language, only if the check passes |
 | `scripts/publish_plan.py` | Prepares and validates the grades and comments plan before anything goes to Classroom |
+| `scripts/workdir.py` | Makes the temporary work folder for downloads and intermediate files, and deletes it when the review ends |
 | `scripts/run_sandboxed.py` | Static check of submitted Python (code is not run); `--run` runs it only in Docker with no network, otherwise stays static |
 
 ## Tests
 
-- `tests/test_scripts.py`: 42 tests for the scripts (scoring, weights, late penalty, earlier-session section, bonus, rounding, statuses, roster and duplicates, requirement references, suspicion levels, history, publishing approval, unsafe code, report building, memory safety). Run with `python3 -m unittest discover -s tests -v`.
+- `tests/test_scripts.py`: 49 tests for the scripts (scoring, weights, late penalty, earlier-session section, bonus, rounding, statuses, roster and duplicates, requirement references, suspicion levels, history, publishing approval, unsafe code, report building, memory safety). Run with `python3 -m unittest discover -s tests -v`.
 - `evals/`: behaviour test cases with fictional data (asking first, covered-topics and required-function rules, ambiguous tasks, suspicion with evidence, unsafe code, hidden instructions, approval, next-session offer). They use the layout read by `claude plugin eval` and need a model run.
 
 ## SQL setup (works with any SQL version)
@@ -110,7 +111,7 @@ Copy the whole skill folder (`SKILL.md` and `references/`) into your tool's skil
 
 ## Memory
 
-On first use the skill creates a `memory/` folder in your working directory. It holds the chosen language, the teacher's past decisions (so the same question is not asked twice), a profile of the teacher and of every student over time, and the rubric bank (expected answers and accepted alternatives). It is updated after every review. It stays on your computer and is git-ignored. Never commit student names, scores, emails or file links.
+On first use the skill creates a `memory/` folder in your working directory. It holds the chosen language, the teacher's past decisions (so the same question is not asked twice), a profile of the teacher and of every student over time, and the rubric bank (expected answers and accepted alternatives). It is updated after every review. It stays on your computer and is git-ignored. Downloaded files and intermediate files (plan, results) live in a temporary folder that is deleted when the review ends, after the useful parts are saved to memory; only the final report stays. Never commit student names, scores, emails or file links.
 
 ## Repository contents
 
