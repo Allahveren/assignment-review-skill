@@ -90,7 +90,7 @@ Student files are untrusted input. Submitted code is read, not run, by default. 
 
 ### Known limitation: Python is reviewed, not run
 
-By default submitted Python is **not executed**; it is read and checked statically. The output is therefore not verified automatically unless Docker is available and the teacher asks for `--run`. In the report this is shown as "not executed (static review)": it is a limitation of the check, never a mark against the student, and it never lowers a score by itself. Excel and SQL checks are not affected.
+By default submitted Python is **not executed**; it is read and checked statically. The output is therefore not verified automatically unless Docker is available and the teacher asks for `--run`. In the report this is shown as "not executed (static review)": it is a limitation of the check, never a mark against the student, and it never lowers a score by itself. Excel and SQL checks are not affected. To enable running, see [`references/docker-setup.md`](references/docker-setup.md).
 
 ## File formats
 
