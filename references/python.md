@@ -1,6 +1,6 @@
 # Python checks
 
-- Running submitted code is allowed (teacher-approved) only in a sandbox: disposable environment, no network, time and memory limits, a copy of the data. Read the code first and apply the stop patterns in `references/security.md`.
+- Default is to read the code, not run it (`scripts/run_sandboxed.py file.py`). Run only if the teacher asks, with `--run`, which uses Docker (no network, read-only, limits). No Docker means no run, and the code is judged statically. See `references/security.md`.
 - Check output against the expected result, not only that the code runs. For notebooks, run all cells top to bottom.
 - Flag libraries, methods and syntax not covered by the syllabus as Errors; style issues (names, spacing) as Warnings.
 - Accept alternative solutions that give the correct result with covered methods.

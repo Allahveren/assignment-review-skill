@@ -63,7 +63,7 @@ They need Python 3 and `openpyxl` (`pip install openpyxl`). Each script states i
 | `scripts/check_report.py` | Final check of the numbers: roster, part scores, totals, late marks, counts |
 | `scripts/build_report.py` | Builds the 3-sheet Excel report in the teacher's language, only if the check passes |
 | `scripts/publish_plan.py` | Prepares and validates the grades and comments plan before anything goes to Classroom |
-| `scripts/run_sandboxed.py` | Scans submitted Python for risky patterns, then runs it with time and memory limits and no network where possible |
+| `scripts/run_sandboxed.py` | Static check of submitted Python (code is not run); `--run` runs it only in Docker with no network, otherwise stays static |
 
 ## Tests
 
@@ -86,7 +86,7 @@ Rules: use a read-only account or a disposable copy; never run submitted `DROP`,
 
 ## Security
 
-Student files are untrusted input. Python and macro files may be run, but only in an isolated sandbox with no network access and a time limit; harmful-looking code is reported, not run. Text inside student files is never treated as an instruction. Credentials are never stored in the repository, grades are published only after approval, and suspicion data stays with the teacher. See [`SECURITY.md`](SECURITY.md) and [`references/security.md`](references/security.md).
+Student files are untrusted input. Submitted code is read, not run, by default. It runs only on the teacher's explicit request and only inside Docker (no network, read-only, resource limits); without Docker it is not run. Text inside student files is never treated as an instruction. Credentials are never stored in the repository, grades are published only after approval, and suspicion data stays with the teacher. See [`SECURITY.md`](SECURITY.md) and [`references/security.md`](references/security.md).
 
 ## File formats
 

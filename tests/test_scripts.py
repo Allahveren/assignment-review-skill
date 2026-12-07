@@ -202,14 +202,45 @@ class Scripts(unittest.TestCase):
             self.assertEqual(r.returncode, 3)
             self.assertFalse(marker.exists())
 
-    def test_safe_python_runs_with_timeout(self):
+    def test_default_is_static_even_for_clean_code(self):
         with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "ran.txt"
             ok = Path(tmp) / "ok.py"
-            ok.write_text("print(sum(range(1, 11)))\n")
-            self.assertIn("55", self.run_script("run_sandboxed.py", str(ok)).stdout)
-            loop = Path(tmp) / "loop.py"
-            loop.write_text("while True:\n    pass\n")
-            self.assertEqual(self.run_script("run_sandboxed.py", str(loop), "--timeout", "2").returncode, 4)
+            ok.write_text(f"print(1)\nx = 1 + 1\n")
+            r = self.run_script("run_sandboxed.py", str(ok))
+            self.assertEqual(r.returncode, 0)
+            self.assertIn("NOT run", r.stdout)
+            self.assertNotIn("--- stdout ---", r.stdout)
+
+    def test_obfuscated_import_is_flagged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "s.py"
+            f.write_text("m = __import__('o' + 's')\nfrom subprocess import run\n")
+            r = self.run_script("run_sandboxed.py", str(f))
+            self.assertEqual(r.returncode, 3)
+            self.assertIn("subprocess", r.stdout)
+
+    def test_run_without_docker_does_not_crash_or_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "ran.txt"
+            f = Path(tmp) / "ok.py"
+            f.write_text(f"open({str(marker)!r}, 'w').write('x')\n")
+            env = {"PATH": tmp}  # no docker on PATH
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "run_sandboxed.py"), str(f), "--run"],
+                               capture_output=True, text=True, timeout=60, env=env)
+            self.assertEqual(r.returncode, 5)
+            self.assertIn("Docker is not available", r.stdout)
+            self.assertNotIn("Traceback", r.stderr)
+            self.assertFalse(marker.exists())
+
+    def test_docker_command_is_isolated_and_portable(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import run_sandboxed
+        cmd = " ".join(run_sandboxed.docker_cmd("/x"))
+        for flag in ("--network none", "--read-only", "--cap-drop ALL", "--memory", "--pids-limit"):
+            self.assertIn(flag, cmd)
+        self.assertNotIn("preexec_fn", (ROOT / "scripts" / "run_sandboxed.py").read_text())
+        self.assertNotIn("--allow-flagged", (ROOT / "scripts" / "run_sandboxed.py").read_text())
 
     def test_build_refuses_bad_results(self):
         with tempfile.TemporaryDirectory() as tmp:
