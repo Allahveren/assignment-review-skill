@@ -1,6 +1,11 @@
 {
   "max_points": 10,
   "rounding_step": 0.5,
+  "session": "Session 4",
+  "late_penalty": {
+    "after_hours": 24,
+    "points": 1
+  },
   "roster": [
     "Leyla Mammadova",
     "Rashad Aliyev",
@@ -55,7 +60,13 @@
     "status_late": "Submitted after deadline",
     "status_not_submitted": "Not submitted",
     "status_extension": "Extension granted",
-    "status_excused": "Excused from assignment"
+    "status_excused": "Excused from assignment",
+    "session": "Session",
+    "earlier_sessions": "Earlier sessions",
+    "submitted_delay": "Submitted at / delay",
+    "late_penalty": "Late penalty",
+    "late_penalty_note": "Late penalty: -{points} (late by {delay})",
+    "late_submissions": "Late submissions"
   },
   "students": [
     {
@@ -239,7 +250,9 @@
         "recommendation": "Check ranges before submitting.",
         "academic_warning": "",
         "submission_warning": "Submitted after the deadline twice in a row"
-      }
+      },
+      "late_hours": 3,
+      "late_penalty": 0
     },
     {
       "name": "Kamran Hasanov",
@@ -296,5 +309,76 @@
     "next_lesson": [
       "Start with a 10-minute drill on $ references."
     ]
-  }
+  },
+  "earlier_sessions": [
+    {
+      "name": "Aysel Guliyeva",
+      "session": "Session 3",
+      "status": "late",
+      "submitted_at": "2026-11-14 09:00",
+      "late_by": "30 h",
+      "late_hours": 30,
+      "max_points": 10,
+      "part_scores": [
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        1
+      ],
+      "late_penalty": 1,
+      "score": 8.5,
+      "correct": 7,
+      "warning": 0,
+      "error": 1,
+      "issues": [
+        {
+          "type": "error",
+          "task": "Part 4",
+          "where": "Sheet 4, B5",
+          "what": "=AVERAGE(B2:B6)",
+          "comment": "The range stops one row early.",
+          "requirement": "R4: average of B2:B7",
+          "correct_version": "=AVERAGE(B2:B7)"
+        }
+      ],
+      "feedback": "Good work on most parts. Check the range in part 4 and submit before the deadline.",
+      "notes": "Grade not yet returned in Classroom."
+    },
+    {
+      "name": "Rashad Aliyev",
+      "session": "Session 2",
+      "status": "late",
+      "submitted_at": "2026-11-07 20:00",
+      "late_by": "5 h",
+      "late_hours": 5,
+      "max_points": 10,
+      "part_scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "late_penalty": 0,
+      "score": 10,
+      "correct": 5,
+      "warning": 1,
+      "error": 0,
+      "issues": [
+        {
+          "type": "warning",
+          "task": "Part 6",
+          "where": "Sheet 6, A1",
+          "what": "Title not merged",
+          "comment": "Formatting only; the result is correct."
+        }
+      ],
+      "feedback": "Clear and accurate. Keep the layout consistent across sheets."
+    }
+  ]
 }

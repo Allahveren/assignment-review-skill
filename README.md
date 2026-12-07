@@ -8,22 +8,23 @@ A skill that reviews course assignments for teachers. Starting tools: Excel, SQL
 
 ## What it does
 
-1. **Asks what it needs.** Every review: the updated syllabus, the task, the submissions, the group, the session number and the deadline. Only when missing or changed: language, grading method, tool version or SQL dialect, special rules. Saved preferences are reused.
-2. **Follows the syllabus strictly.** It maps which topics were taught up to the session. A correct result that uses an untaught topic is an Error. If the task requires a specific function or method (for example SUMIF or JOIN), another approach is an Error even with the right result; otherwise valid alternatives are accepted.
-3. **Separates Correct, Warning and Error.** A Warning is cosmetic and costs no points. Every Error names the task requirement (or syllabus point) it violates. Unclear cases are asked, not decided.
-4. **Grades on the teacher's scale.** 10 points, 100 points, percentage, letters or another method. By default the points are split by the number of parts and each part earns 1, 0.5 or 0 of its share; the teacher can set different weights per part, a rubric, and bonus tasks scored separately. Scores are calculated first and rounded only by the teacher's policy. Every student is graded with the same criteria; if a rule changes mid-review, earlier students are re-graded.
-5. **Tracks submissions.** Submitted, Submitted after deadline (with the delay), Not submitted (0 by default), Extension granted and Excused, compared against the full roster.
-6. **Assesses copying and AI use with evidence.** Low, Medium or High, with observable evidence and the submissions that look alike. No percentages, no automatic deduction; the teacher decides.
-7. **Tracks each student over time.** Scores by session and topic, strengths, weaknesses, recurring mistakes, careless versus conceptual errors. No trend is claimed without enough history. Academic and submission warnings are kept separate.
-8. **Reports.** One Excel file with 3 sheets: Overall summary (with group figures, weakest topics and next-lesson recommendations), Errors & Warnings, Student analysis. Short, specific Classroom feedback per student.
-9. **Learns the teacher's decisions** so the same question is not asked twice.
-10. **Offers next-session preparation.** After the review it offers in-class practice and homework; it starts only after the teacher agrees and the topic list is confirmed.
+1. **Asks what it needs.** After the Drive/Classroom connection works, every call asks for the group and the syllabus (topic by topic for each session; saved so it is not asked again). It never asks for a session number and never asks for the scale or deadline when Classroom shows them. Only when missing: language, missing-work policy, tool version or SQL dialect, special rules. Saved preferences are reused.
+2. **Scans Classroom.** The latest session is reviewed with the full roster; earlier sessions only for submissions whose grade is not returned yet (including work submitted after their deadline). It shows a short confirmation list before reviewing. If everything earlier is returned, only the latest session is reviewed.
+3. **Follows the syllabus strictly.** It maps which topics were taught up to the session. A correct result that uses an untaught topic is an Error. If the task requires a specific function or method (for example SUMIF or JOIN), another approach is an Error even with the right result; otherwise valid alternatives are accepted.
+4. **Separates Correct, Warning and Error.** A Warning is cosmetic and costs no points. Every Error names the task requirement (or syllabus point) it violates. Unclear cases are asked, not decided.
+5. **Grades on the teacher's scale.** 10 points, 100 points, percentage, letters or another method. By default the points are split by the number of parts and each part earns 1, 0.5 or 0 of its share; the teacher can set different weights per part, a rubric, and bonus tasks scored separately. Scores are calculated first and rounded only by the teacher's policy. Every student is graded with the same criteria; if a rule changes mid-review, earlier students are re-graded.
+6. **Tracks submissions.** Submitted, Submitted after deadline (with the delay), Not submitted (0 by default), Extension granted and Excused, compared against the full roster. Work more than 24 hours late loses 1 point on a 10-point scale (10% of the maximum on other scales) automatically, shown as a separate note; the setting is configurable and the teacher approves every grade.
+7. **Assesses copying and AI use with evidence.** Low, Medium or High, with observable evidence and the submissions that look alike. No percentages, no automatic deduction; the teacher decides.
+8. **Tracks each student over time.** Scores by session and topic, strengths, weaknesses, recurring mistakes, careless versus conceptual errors. No trend is claimed without enough history. Academic and submission warnings are kept separate.
+9. **Reports.** One Excel file with 3 sheets: Overall summary (with group figures, an Earlier sessions section, weakest topics and next-lesson recommendations), Errors & Warnings (with a Session column), Student analysis. Short, specific Classroom feedback per student.
+10. **Learns the teacher's decisions** so the same question is not asked twice.
+11. **Offers next-session preparation.** After the review it offers in-class practice and homework; it starts only after the teacher agrees and the topic list is confirmed.
 
 ## Google Classroom workflow (automation)
 
 The skill is built to work with Google Classroom:
 
-1. The skill reads the assignment and the student submissions from Classroom.
+1. The skill lists the assignments, reads each task, scale, due date and the submissions from Classroom.
 2. It reviews them and shows grades, comments and the report to the teacher.
 3. **Only after the teacher approves**, it does the grading itself: enters each grade and writes each short comment as a private comment on the student's submission.
 4. In every session it creates a new report file (never overwrites the old one) and, if the teacher wants, adds the Excel report to the teacher's Drive.
@@ -66,7 +67,7 @@ They need Python 3 and `openpyxl` (`pip install openpyxl`). Each script states i
 
 ## Tests
 
-- `tests/test_scripts.py`: 32 tests for the scripts (scoring, weights, bonus, rounding, statuses, roster and duplicates, requirement references, suspicion levels, history, publishing approval, unsafe code, report building, memory safety). Run with `python3 -m unittest discover -s tests -v`.
+- `tests/test_scripts.py`: 42 tests for the scripts (scoring, weights, late penalty, earlier-session section, bonus, rounding, statuses, roster and duplicates, requirement references, suspicion levels, history, publishing approval, unsafe code, report building, memory safety). Run with `python3 -m unittest discover -s tests -v`.
 - `evals/`: behaviour test cases with fictional data (asking first, syllabus and required-function rules, ambiguous tasks, suspicion with evidence, unsafe code, hidden instructions, approval, next-session offer). They use the layout read by `claude plugin eval` and need a model run.
 
 ## SQL setup (works with any SQL version)
