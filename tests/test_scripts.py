@@ -236,6 +236,40 @@ class Scripts(unittest.TestCase):
             figures = [c.value for c in wb.worksheets[0][2]][:6]
             self.assertEqual(figures, [5, 3, 1, 6.88, 9.5, 0])  # extension excluded from the average
 
+    def test_build_report_neutralizes_formula_injection(self):
+        try:
+            import openpyxl
+        except ImportError:
+            self.skipTest("openpyxl not installed")
+        evil = ['=WEBSERVICE("http://example.invalid/x")', '+SUM(1,1)', '-2+3', '@SUM(1)',
+                '=HYPERLINK("http://example.invalid","x")', "\t=1+1", "\r=1+1"]
+        d = data()
+        s0 = d["students"][0]
+        s0["notes"], s0["feedback"] = evil[0], evil[1]
+        s0.setdefault("issues", []).append({"task": "1", "where": evil[2], "what": evil[3], "comment": evil[4],
+                         "correct_version": evil[5], "type": "error", "link": evil[6], "requirement": "R"})
+        s0["error"] = s0.get("error", 0) + 1
+        d["students"][1]["name"] = evil[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = Path(tmp) / "r.json", Path(tmp) / "r.xlsx"
+            src.write_text(json.dumps(d))
+            self.run_script("build_report.py", str(src), str(out))
+            if not out.exists():  # a changed name may fail the consistency check; the text cells below still matter
+                d["students"][1]["name"] = EXAMPLE["students"][1]["name"]
+                src.write_text(json.dumps(d))
+                r = self.run_script("build_report.py", str(src), str(out))
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            wb = openpyxl.load_workbook(out)
+            seen = 0
+            for ws in wb.worksheets:
+                for row in ws.iter_rows():
+                    for c in row:
+                        if isinstance(c.value, str) and c.value.lstrip().startswith(("=", "+", "-", "@")) and len(c.value) > 3:
+                            seen += 1
+                            self.assertNotEqual(c.data_type, "f", f"{ws.title}!{c.coordinate} is a formula")
+                            self.assertTrue(c.quotePrefix, f"{ws.title}!{c.coordinate} has no text prefix")
+            self.assertGreaterEqual(seen, 5)
+
     def test_init_memory_never_overwrites(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.run_script("init_memory.py", tmp)

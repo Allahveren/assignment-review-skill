@@ -29,6 +29,26 @@ HEAD_FONT = Font(bold=True, color="FFFFFF")
 FILLS = {"error": "FCE4E4", "warning": "FFF3D6"}
 
 
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r", "\n")
+
+
+def neutralize(wb) -> int:
+    """Formula-injection guard. Student-origin text (answers, file names, notes) must never run as a formula.
+    Every string cell is forced to text type, and text that starts with = + - @ tab CR LF also gets Excel's
+    quote prefix (the cell shows the text unchanged; Excel will not evaluate it even if the cell is edited).
+    Returns the number of cells that had a risky start."""
+    risky = 0
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for c in row:
+                if isinstance(c.value, str):
+                    c.data_type = "s"
+                    if c.value.startswith(FORMULA_START):
+                        c.quotePrefix = True
+                        risky += 1
+    return risky
+
+
 def header_row(ws, row, titles):
     for col, t in enumerate(titles, start=1):
         c = ws.cell(row, col, t)
@@ -161,6 +181,7 @@ def build(data: dict, out: str) -> None:
                    trend, a.get("recommendation", ""), a.get("academic_warning", ""), a.get("submission_warning", ""), late_list(L, data, s["name"])])
     widths(ws, [24, 22, 26, 26, 30, 22, 36, 30, 30, 30])
 
+    neutralize(wb)
     wb.save(out)
 
 
