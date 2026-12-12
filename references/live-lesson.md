@@ -1,0 +1,22 @@
+# Live lesson: free link, recording, YouTube upload
+
+Free route for teachers on a personal Gmail account (no paid Zoom/Meet). Facts checked Dec 2026: Google Meet free limits group calls to 60 min and has no recording; Classroom's own Meet link needs Workspace for Education. Jitsi (meet.jit.si) is free but the room creator must sign in (Google/GitHub). Jitsi's call length limit is not documented: confirm it in the test lesson (below).
+
+## Per lesson (the assistant does this)
+1. Run `python scripts/live_link.py --group <group> --session <n> [--date <date>]`. One new link per group and session.
+2. Show the link and the draft announcement to the teacher. Post to Classroom only after approval (see `references/classroom.md`).
+3. Remind the teacher: open the link, sign in as moderator, start OBS recording.
+4. After the lesson, ask for the recording path. Show title, description and privacy (default `unlisted`). Run `scripts/youtube_upload.py` as a dry run first; add `--confirm` only after the teacher says to upload.
+5. Never upload or post without that approval. Keep recordings out of the repo (`*.mp4` must stay untracked; recordings may show student faces).
+
+## One-time setup (the teacher)
+1. **OBS Studio**: install from obsproject.com. Scene sources: *Display Capture* (shared screen), *Window Capture* (the Jitsi window, so student cameras are recorded), *Audio Output Capture* (students' voices), *Audio Input Capture* (microphone). Settings > Output: format `mkv` (safe if it crashes), later File > Remux Recordings to mp4.
+2. **Pause and resume**: OBS Controls > Pause Recording (the file continues; no length limit except disk space). Stopping and starting again creates a second file; upload both or join them.
+3. **YouTube channel**: verify the channel (youtube.com/verify) if uploads of long videos are blocked.
+4. **Upload access**: in Google Cloud Console create a project, enable *YouTube Data API v3*, create an *OAuth client ID* of type Desktop app, download the JSON to `~/.assignment-review/client_secret.json`. First `--confirm` run opens a browser to sign in. Install: `pip install google-api-python-client google-auth-oauthlib`. Note: new unverified API projects may be restricted to `private` uploads until Google audits them; if so, upload as private and change privacy in YouTube Studio.
+5. **Test lesson**: 2 people, 70+ minutes, OBS recording with a pause in the middle. Check that Jitsi does not cut the call, the recording has screen, camera and sound, and a short dry-run upload works.
+
+## Limits to tell the teacher honestly
+- Jitsi duration is unverified until the test lesson.
+- Free meet.jit.si has no guaranteed uptime; keep the OBS recording as the primary copy.
+- The upload script is not tested against the live API in this repository.
