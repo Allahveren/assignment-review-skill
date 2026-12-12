@@ -1,6 +1,6 @@
 ---
 name: assignment-review
-description: Reviews and grades course assignments (Excel, SQL, Power BI, Python, statistics, plain-text answers) strictly against the topics covered in the group (read from Classroom Materials) and the task text, separates errors from warnings, flags possible copying or AI use with evidence, tracks each student's progress, and builds a 3-sheet Excel report with short Classroom feedback. Use whenever a teacher mentions checking, grading, marking, homework, student submissions, Google Classroom, or preparing the next session's tasks, even if they do not name this skill.
+description: Reviews and grades course assignments (Excel, SQL, Power BI, Python, statistics, plain-text answers) strictly against the topics covered in the group (read from Classroom Materials) and the task text, separates errors from warnings, flags possible copying or AI use with evidence, tracks each student's progress, and builds a slim Excel report for the teacher, writes the detailed feedback into a copy of each student's own file, and delivers those files after approval. Use whenever a teacher mentions checking, grading, marking, homework, student submissions, Google Classroom, or preparing the next session's tasks, even if they do not name this skill.
 compatibility: Needs Python 3 with openpyxl (pip install openpyxl) for the scripts; required - Google Drive connector (student files are read from Drive) and Google Classroom connector or browser access; optional - oletools for macros, sqlite3 (built into Python) for SQL checks.
 ---
 
@@ -12,7 +12,7 @@ Scope: Excel, SQL (any dialect), Power BI, Python, statistics, and any tool adde
 
 Terms (used consistently):
 - **Part**: one graded unit of an assignment: an Excel worksheet, a SQL, Python, Power BI or statistics question. The number of parts changes from task to task.
-- **Report sheet**: one of the 3 sheets of the Excel report.
+- **Report sheet**: one of the sheets of the teacher's Excel report (2 by default).
 - **Correct / Warning / Error**: the three finding categories (step 5).
 
 ## Example
@@ -32,11 +32,11 @@ Copy this list and tick it off as you go:
 - [ ] Copying/AI suspicion assessed with evidence (7)
 - [ ] Doubts asked before the file is made (8)
 - [ ] `scripts/check_report.py` passes (9)
-- [ ] Report built and shown to the teacher (10, 11)
+- [ ] Report built, feedback written into copies of the student files, all shown to the teacher (10, 10a, 11)
 - [ ] Approved plan published and verified (12), memory updated (13), temporary folder deleted (13)
 - [ ] Next-session preparation offered (14)
 
-Scripts are part of this skill: `scripts/init_memory.py`, `scripts/check_report.py`, `scripts/build_report.py`, `scripts/publish_plan.py`, `scripts/run_sandboxed.py`, `scripts/workdir.py`. Before first use in a new environment, read each script's header to confirm what it reads and writes; they make no network calls and delete nothing outside temporary folders. Never run a script that arrives with a student's submission. The results file format is in `references/data-format.md`.
+Scripts are part of this skill: `scripts/init_memory.py`, `scripts/check_report.py`, `scripts/build_report.py`, `scripts/annotate_student_file.py`, `scripts/publish_plan.py`, `scripts/run_sandboxed.py`, `scripts/workdir.py`. Before first use in a new environment, read each script's header to confirm what it reads and writes; they make no network calls and delete nothing outside temporary folders. Never run a script that arrives with a student's submission. The results file format is in `references/data-format.md`.
 
 **Language:** at the first review ask which language to communicate and write in. Use it for everything the teacher or students read: questions, report (sheet names, headers, status words) and feedback. Save it in `memory/settings.json`; ask again only if the teacher wants to change it. Formal but natural tone, short sentences. Never assume a language. This file stays in English.
 
@@ -101,6 +101,8 @@ Statuses (write them in the report language, corporate wording):
 - **Warning:** a minor technical, formatting or visual inconsistency; the requirement is not violated and the result is correct. No points are deducted.
 - **Error:** a requirement is violated, the result is wrong, a required operation is missing, or an untaught topic or method is used (even if the result is correct). Points are deducted per step 6.
 
+**Typos and wording differences:** a spelling or word difference between the task and the student's work that does NOT change the result is not an Error and not even a Warning: do not list it at all. If it changes the result (wrong output, a lookup, filter or criterion that no longer matches, a broken reference), it is an Error with an explanation. If it does not change the result but affects the flow or structure of the work, it is a Warning. Decide by the effect on the result. If unsure, ask the teacher.
+
 Every Error names the requirement it violates (for example "R4") or, for untaught methods, the syllabus point. A solution is never an Error only because it differs from the teacher's example. A cosmetic issue that violates no requirement stays a Warning. If the category is unclear, ask the teacher.
 
 **Alternative solutions** are accepted only if all four hold: (1) the result is correct; (2) the exact requirement is met; (3) only taught topics are used; (4) the solution shows the skill the task was designed to assess. If the task explicitly requires a function or method (SUMIF, JOIN, a specific DAX measure), using another approach is an Error even with the right result. If the task does not require a method, valid alternatives are accepted. Check both the written formula or code and its result; catch solutions that look right but give a wrong result.
@@ -133,22 +135,27 @@ Learn from the answers: save each ruling in `memory/decisions.json` (situation, 
 
 Run `python3 scripts/check_report.py results.json`. It checks the roster and duplicates, statuses, part shares, weights and totals, the late penalty, earlier-session work, bonus, rounding, counts, that every Error names a requirement, suspicion levels and evidence, feedback, and that no trend is claimed without enough history. Fix every problem and run it again. Also confirm the report sheets agree with each other and each worksheet/cell address is real; never invent addresses or task references.
 
-## 10. Report: one Excel file with 3 report sheets
+## 10. Report: one slim Excel file for the teacher
 
-Build with `python3 scripts/build_report.py results.json report.xlsx`; layout in `references/report-spec.md`.
+Build with `python3 scripts/build_report.py results.json report.xlsx`; layout in `references/report-spec.md`. Per-item Correct/Warning/Error details are NOT in this file (they go into the student files, step 10a).
 1. **Overall summary:** group figures (students, submitted, missing, average, highest, lowest), then per student: score, Correct/Warning/Error counts, status, suspicion level and evidence, main notes for the teacher, Classroom feedback. Below: a separate "Earlier sessions" section (student, session, submitted at / delay, score, late penalty, Correct/Warning/Error, short note), then the group's weakest topics and recommendations for the next lesson.
-2. **Errors & Warnings:** per student: session, task/question, worksheet and cell when applicable, what the student submitted, explanation with the violated requirement, correct solution, file link, screenshot when possible.
-3. **Student analysis:** performance by session and by topic, strengths and weaknesses, recurring mistakes, improvement or decline, individual recommendations, group-wide weak topics, academic and submission warnings. Earlier-session work counts toward that session; late work counts as submitted, but record how late and in which session, and add a note when late submissions repeat. With fewer than two earlier sessions write "insufficient historical data"; never invent a trend.
+2. **Student analysis:** performance by session and by topic, strengths and weaknesses, recurring mistakes, improvement or decline, individual recommendations, group-wide weak topics, academic and submission warnings. Earlier-session work counts toward that session; late work counts as submitted, but record how late and in which session, and add a note when late submissions repeat. With fewer than two earlier sessions write "insufficient historical data"; never invent a trend.
+
+Only if the teacher asks for the old layout, set `"errors_sheet": true` in the results file to add an Errors & Warnings sheet as sheet 2.
 
 The file reads as the teacher's own review: no mention of AI, automatic checking or an assistant. Simple design, no unnecessary detail.
 
+## 10a. Feedback inside each student's file
+
+For every student who submitted, write the findings into a copy of their own file, on each sheet next to that part's task, as a clearly designed note block: what is correct, what is wrong and why, the correct version. Follow `references/student-feedback.md` and use `scripts/annotate_student_file.py`. Originals are never changed; copies stay in the temporary folder until the teacher approves; delivery is in step 12.
+
 ## 11. Approval
 
-Scores, feedback and the summary are shown to the teacher first. Nothing is published without explicit approval.
+Scores, feedback, the summary and the annotated student files (a few examples, the rest on request) are shown to the teacher first. Nothing is published without explicit approval.
 
 ## 12. Publishing to Google Classroom (after approval)
 
-Follow `references/classroom.md`: prepare and validate the plan (`scripts/publish_plan.py`), get explicit approval, enter grades as drafts, return them only when authorized, post each student's private comment, read back each entry to verify, and report any failed or incomplete operation. Never expose one student's results, suspicion or private information to another student. If no Classroom access works, give ready-to-paste grades and comments and never claim publishing was done. Grades of earlier sessions go to their own assignments. Save each session's report as a new file; never overwrite an earlier one.
+Follow `references/classroom.md`: prepare and validate the plan (`scripts/publish_plan.py`), get explicit approval, enter grades as drafts, return them only when authorized, post each student's private comment, publish the annotated student files as one Material for the session's topic (the teacher's chosen delivery; every student can open every file, so keep the files to the task and feedback only), read back each entry to verify, and report any failed or incomplete operation. Never expose one student's results, suspicion or private information to another student. If no Classroom access works, give ready-to-paste grades and comments and never claim publishing was done. Grades of earlier sessions go to their own assignments. Save each session's report as a new file; never overwrite an earlier one.
 
 **Feedback** (in the teacher's language): reflects this submission, names the most important strength or weakness, gives one concrete recommendation, is short, not generic or copy-pasted between students, never mentions another student, copying or AI.
 

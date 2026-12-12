@@ -20,7 +20,7 @@ Chrome (or the connector) must be signed in with the Google account that holds y
 6. **Tracks submissions.** Submitted, Submitted after deadline (with the delay), Not submitted (no grade is entered; the teacher decides, and the list is shown at the end), Extension granted and Excused, compared against the full roster. Work more than 24 hours late loses 1 point on a 10-point scale (10% of the maximum on other scales) automatically, shown as a separate note; the setting is configurable and the teacher approves every grade.
 7. **Assesses copying and AI use with evidence.** Low, Medium or High, with observable evidence and the submissions that look alike. No percentages, no automatic deduction; the teacher decides.
 8. **Tracks each student over time.** Scores by session and topic, strengths, weaknesses, recurring mistakes, careless versus conceptual errors. No trend is claimed without enough history. Academic and submission warnings are kept separate.
-9. **Reports.** One Excel file with 3 sheets: Overall summary (with group figures, an Earlier sessions section, weakest topics and next-lesson recommendations), Errors & Warnings (with a Session column), Student analysis. Short, specific Classroom feedback per student.
+9. **Reports.** A slim teacher Excel with 2 sheets: Overall summary (group figures, an Earlier sessions section, weakest topics, next-lesson recommendations) and Student analysis. The per-item Correct/Warning/Error notes are written into a copy of each student's own file, next to each task, and after approval delivered to that student only. Short, specific Classroom feedback per student.
 10. **Learns the teacher's decisions** so the same question is not asked twice.
 11. **Offers next-session preparation.** After the review it offers in-class practice and homework; it starts only after the teacher agrees and the topic list is confirmed.
 
@@ -65,7 +65,8 @@ They need Python 3 and `openpyxl` (`pip install openpyxl`). Each script states i
 |---|---|
 | `scripts/init_memory.py` | Creates the local `memory/` folder and adds it to `.gitignore` |
 | `scripts/check_report.py` | Final check of the numbers: roster, part scores, totals, late marks, counts |
-| `scripts/build_report.py` | Builds the 3-sheet Excel report in the teacher's language, only if the check passes |
+| `scripts/annotate_student_file.py` | Writes a designed feedback block into a copy of a student's Excel file (originals untouched) |
+| `scripts/build_report.py` | Builds the 2-sheet Excel report in the teacher's language, only if the check passes |
 | `scripts/publish_plan.py` | Prepares and validates the grades and comments plan before anything goes to Classroom |
 | `scripts/workdir.py` | Makes the temporary work folder for downloads and intermediate files, and deletes it when the review ends |
 | `scripts/run_sandboxed.py` | Static check of submitted Python (code is not run); `--run` runs it only in Docker with no network, otherwise stays static |

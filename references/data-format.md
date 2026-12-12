@@ -2,7 +2,7 @@
 
 Contents: results.json layout, statuses, memory/ files.
 
-Terms: a **part** is one graded unit (an Excel worksheet, a SQL, Python, Power BI or statistics question); a **report sheet** is one of the 3 sheets of the Excel report.
+Terms: a **part** is one graded unit (an Excel worksheet, a SQL, Python, Power BI or statistics question); a **report sheet** is one of the sheets of the teacher's Excel report (2 by default).
 
 ## results.json
 
@@ -17,6 +17,7 @@ Top level:
 - `bonus_max`: optional; points available for bonus tasks, scored separately.
 - `roster`: the full student list of the group.
 - `earlier_sessions`: optional list of reviewed work from earlier sessions that was not returned in Classroom (see below).
+- `errors_sheet`: optional, default false; true adds the Errors & Warnings sheet. Without it `issues` still feed the counts, the checks and the student files (`scripts/annotate_student_file.py`).
 - `labels`: every sheet name, header and status word in the teacher's language (copy the keys from the example).
 - `group`: `weak_topics` (list) and `next_lesson` (list of recommendations).
 
@@ -37,7 +38,7 @@ Each item of `earlier_sessions` (one student, one earlier session; the student m
 
 ## memory/ (local only, created by `scripts/init_memory.py`)
 
-- `settings.json`: `language`, `grading_scale` (`max_points`, `rounding_step`, bands, weights or rubric notes; per group or task if they differ), `sql_dialect`, `ai_service_approved` (with the service name), `code_execution_approved`, `late_penalty` (`after_hours`, `points`; default 24 and 1), `syllabus_covered` (group, then session, then the topics covered up to it; read from Classroom Materials, or given by the teacher if Materials are not enough).
+- `settings.json`: `language`, `grading_scale` (`max_points`, `rounding_step`, bands, weights or rubric notes; per group or task if they differ), `sql_dialect`, `ai_service_approved` (with the service name), `code_execution_approved`, `feedback_delivery` (`shared_material` default, chosen by the teacher; or `per_student_material`, `drive_link`), `late_penalty` (`after_hours`, `points`; default 24 and 1), `syllabus_covered` (group, then session, then the topics covered up to it; read from Classroom Materials, or given by the teacher if Materials are not enough).
 - `decisions.json`: the teacher's rulings: `date`, `situation`, `decision`, `scope` (`task`, `group`, `always`).
 - `students.json`: group, then student, then a profile: scores by session, performance by topic, strong and weak areas, recurring mistakes (with the sessions they appeared in), careless vs conceptual notes, solution patterns, submission habits, previous recommendations.
 - `rubric_bank.json`: per task, expected answers and accepted alternatives.
