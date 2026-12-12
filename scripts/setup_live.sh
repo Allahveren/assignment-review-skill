@@ -23,7 +23,7 @@ cp "$repo/assets/obs/Lesson_basic.ini" "$obs/basic/profiles/Lesson/basic.ini"
 cp "$scene_src" "$obs/basic/scenes/Lesson.json"
 
 pwfile="$cfg/obs_password.txt"
-[[ -s "$pwfile" ]] || { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24 >"$pwfile"; chmod 600 "$pwfile"; }
+[[ -s "$pwfile" ]] || { head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$pwfile"; chmod 600 "$pwfile"; }
 pw="$(cat "$pwfile")"
 printf '{"server_enabled": true, "server_port": 4455, "alerts_enabled": false, "auth_required": true, "server_password": "%s"}\n' "$pw" \
   >"$obs/plugin_config/obs-websocket/config.json"
