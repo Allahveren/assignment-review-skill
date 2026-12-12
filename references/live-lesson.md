@@ -12,6 +12,9 @@ Free route for teachers on a personal Gmail account (no paid Zoom/Meet). Facts c
 ## One-time setup on Windows (automatic part)
 Run `powershell -ExecutionPolicy Bypass -File scripts\setup_live.ps1` once. It installs OBS (winget), copies the `Lesson` profile and scene (`assets/obs/`), enables OBS's local remote-control port with a random password stored in `~/.assignment-review/`, and installs the Python packages. After that the assistant controls recording with `python scripts/live_record.py start|pause|resume|stop|status` (`stop` prints the file path). Not tested on a real Windows machine yet: if OBS shows the scene without a screen, add the sources by hand as below. Still manual: choosing the Jitsi window in OBS, and the YouTube OAuth step.
 
+## One-time setup on macOS
+Run `bash scripts/setup_live.sh` (needs Homebrew; installs OBS with `brew install --cask obs`, copies the profile and `Lesson_scene_mac.json`, enables the local port, installs Python packages). Then grant OBS *Screen Recording* and *Microphone* in System Settings > Privacy & Security and restart OBS. Student voices: macOS 13+ can capture app/system audio inside OBS; on older macOS use BlackHole. Not tested on a real Mac yet. The same `live_record.py` commands work.
+
 ## Manual setup details (fallback)
 1. **OBS Studio**: install from obsproject.com. Scene sources: *Display Capture* (shared screen), *Window Capture* (the Jitsi window, so student cameras are recorded), *Audio Output Capture* (students' voices), *Audio Input Capture* (microphone). Settings > Output: format `mkv` (safe if it crashes), later File > Remux Recordings to mp4.
 2. **Pause and resume**: OBS Controls > Pause Recording (the file continues; no length limit except disk space). Stopping and starting again creates a second file; upload both or join them.
