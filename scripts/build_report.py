@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the 3-sheet Excel report from a results file.
+"""Build the Excel report (2 sheets; 3 with "errors_sheet": true) from a results file.
 
 Usage: python3 scripts/build_report.py results.json report.xlsx
 
@@ -155,19 +155,21 @@ def build(data: dict, out: str) -> None:
             ws.append([line])
     widths(ws, [24, 12, 24, 12, 24, 26, 12, 40, 36, 50, 10, 24])
 
-    # Report sheet 2: errors and warnings
-    ws = wb.create_sheet(L["sheet_errors"])
-    header_row(ws, 1, [L["student"], L["session"], L["task"], L["where"], L["what"], L["comment"], L["correct_version"], L["type"], L["link"]])
-    ws.freeze_panes = "A2"
-    for s in data["students"] + earlier:
-        for i in s.get("issues", []):
-            comment = i.get("comment", "")
-            if i.get("requirement"):
-                comment = f"{i['requirement']}. {comment}" if comment else i["requirement"]
-            ws.append([s["name"], s.get("session") or data.get("session", ""), i.get("task", ""), i.get("where", ""), i.get("what", ""), comment,
-                       i.get("correct_version", ""), L[i["type"]], i.get("link", "")])
-            ws.cell(ws.max_row, 8).fill = PatternFill("solid", fgColor=FILLS[i["type"]])
-    widths(ws, [24, 14, 12, 18, 36, 50, 36, 12, 30])
+    # Report sheet 2: errors and warnings. Off by default: the per-item feedback is written into each student's own file
+    # (scripts/annotate_student_file.py). Set "errors_sheet": true in the results file to add it.
+    if data.get("errors_sheet"):
+        ws = wb.create_sheet(L["sheet_errors"])
+        header_row(ws, 1, [L["student"], L["session"], L["task"], L["where"], L["what"], L["comment"], L["correct_version"], L["type"], L["link"]])
+        ws.freeze_panes = "A2"
+        for s in data["students"] + earlier:
+            for i in s.get("issues", []):
+                comment = i.get("comment", "")
+                if i.get("requirement"):
+                    comment = f"{i['requirement']}. {comment}" if comment else i["requirement"]
+                ws.append([s["name"], s.get("session") or data.get("session", ""), i.get("task", ""), i.get("where", ""), i.get("what", ""), comment,
+                           i.get("correct_version", ""), L[i["type"]], i.get("link", "")])
+                ws.cell(ws.max_row, 8).fill = PatternFill("solid", fgColor=FILLS[i["type"]])
+        widths(ws, [24, 14, 12, 18, 36, 50, 36, 12, 30])
 
     # Report sheet 3: student analysis
     ws = wb.create_sheet(L["sheet_analysis"])
