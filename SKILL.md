@@ -172,7 +172,7 @@ After the review is complete, offer in one line to prepare in-class practice and
 
 ## 15. Live lesson (optional)
 
-When the teacher asks for an online lesson link, recording, or YouTube upload, follow `references/live-lesson.md`: a free Jitsi link per group and session (`scripts/live_link.py`), OBS recording, and `scripts/youtube_upload.py`. The announcement to Classroom and the YouTube upload each need the teacher's explicit approval; the upload script does nothing without `--confirm`. Recordings are never committed to the repo.
+When the teacher asks for an online lesson link, recording, or YouTube upload, follow `references/live-lesson.md`: a free Jitsi link per course (`scripts/live_link.py`), a recurring calendar event with reminders (`scripts/calendar_event.py`), OBS recording, and `scripts/youtube_upload.py`. The Classroom announcement, the calendar event and the YouTube upload each need the teacher's explicit approval; the scripts do nothing without `--confirm`. Recordings are never committed to the repo.
 
 ## Security
 

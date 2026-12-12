@@ -9,8 +9,6 @@ import argparse
 import os
 import sys
 
-SCOPE = ["https://www.googleapis.com/auth/youtube.upload"]
-
 
 def main() -> None:
     p = argparse.ArgumentParser()
@@ -19,7 +17,7 @@ def main() -> None:
     p.add_argument("--description", default="")
     p.add_argument("--privacy", default="unlisted", choices=["unlisted", "private", "public"])
     p.add_argument("--client-secret", default=os.path.expanduser("~/.assignment-review/client_secret.json"))
-    p.add_argument("--token", default=os.path.expanduser("~/.assignment-review/youtube_token.json"))
+    p.add_argument("--token", default=os.path.expanduser("~/.assignment-review/google_token.json"))
     p.add_argument("--confirm", action="store_true", help="the teacher approved this upload")
     a = p.parse_args()
 
@@ -30,23 +28,13 @@ def main() -> None:
         print("\nDry run. Nothing uploaded. Re-run with --confirm after the teacher approves.")
         return
 
-    from google.auth.transport.requests import Request
-    from google.oauth2.credentials import Credentials
-    from google_auth_oauthlib.flow import InstalledAppFlow
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
 
-    creds = None
-    if os.path.exists(a.token):
-        creds = Credentials.from_authorized_user_file(a.token, SCOPE)
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
-            creds = InstalledAppFlow.from_client_secrets_file(a.client_secret, SCOPE).run_local_server(port=0)
-        os.makedirs(os.path.dirname(a.token), exist_ok=True)
-        with open(a.token, "w") as f:
-            f.write(creds.to_json())
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import google_auth
+
+    creds = google_auth.credentials(a.client_secret, a.token)
 
     yt = build("youtube", "v3", credentials=creds)
     body = {"snippet": {"title": a.title, "description": a.description},
