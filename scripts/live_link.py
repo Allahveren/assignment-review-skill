@@ -10,7 +10,13 @@ import secrets
 import unicodedata
 
 
+# Azerbaijani letters that have no ASCII decomposition would otherwise be dropped (e.g. "Əlaqə" -> "laq")
+AZ = str.maketrans({"ə": "e", "Ə": "E", "ı": "i", "İ": "I", "ş": "s", "Ş": "S", "ç": "c", "Ç": "C",
+                    "ğ": "g", "Ğ": "G", "ö": "o", "Ö": "O", "ü": "u", "Ü": "U"})
+
+
 def slug(text: str) -> str:
+    text = unicodedata.normalize("NFC", text).translate(AZ)
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     return re.sub(r"[^A-Za-z0-9]+", "", text) or "Group"
 

@@ -28,6 +28,7 @@ images, .xls, .csv): give the feedback as a separate file instead.
 import json
 import sys
 import zipfile
+import unicodedata
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -121,6 +122,9 @@ def annotate(src: Path, feedback: dict, out: Path) -> int:
         print("The output must be a different file than the student's original.", file=sys.stderr)
         return 1
     wb = load_workbook(src, keep_vba=src.suffix.lower() == ".xlsm")
+    # Match sheet names by their NFC form: macOS can hand over NFD text (ş = s + combining cedilla) for the same name.
+    real = {unicodedata.normalize("NFC", n): n for n in wb.sheetnames}
+    feedback["sheets"] = {real.get(unicodedata.normalize("NFC", n), n): spec for n, spec in feedback.get("sheets", {}).items()}
     missing = [n for n in feedback.get("sheets", {}) if n not in wb.sheetnames]
     if missing:
         print("Sheets not found in the student's file: " + ", ".join(missing), file=sys.stderr)

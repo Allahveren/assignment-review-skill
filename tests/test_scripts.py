@@ -481,5 +481,81 @@ class AnnotateTests(unittest.TestCase):
             self.assertEqual(self.run_it(csv, fbp, Path(tmp) / "o2.xlsx").returncode, 3)
 
 
+class MacCompatibility(unittest.TestCase):
+    """Checks that can run without a Mac: NFC/NFD names, Excel limits, temp folders behind symlinks, setup script."""
+
+    def test_nfd_student_names_match_roster(self):
+        import unicodedata
+        d = data()
+        d["students"][0]["name"] = unicodedata.normalize("NFD", d["students"][0]["name"] + "Şəkər Ğ")
+        d["roster"][0] = unicodedata.normalize("NFC", d["students"][0]["name"])
+        self.assertFalse(has(check(d), "Duplicate"))
+        self.assertFalse(has(check(d), "Missing"))
+
+    def test_sheet_name_rules(self):
+        from build_report import sheet_name_problems
+        self.assertEqual(sheet_name_problems(["Ümumi icmal", "Tələbə analizi"]), [])
+        self.assertTrue(sheet_name_problems(["x" * 32]))
+        self.assertTrue(sheet_name_problems(["a/b"]))
+        self.assertTrue(sheet_name_problems(["A", "a"]))
+
+    def test_build_report_nfc_and_quote_prefix(self):
+        import unicodedata
+        from openpyxl import load_workbook
+        d = data()
+        d["students"][0]["notes"] = unicodedata.normalize("NFD", "=cmd Şəkər")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "r.xlsx"
+            from build_report import build
+            build(d, str(out))
+            wb = load_workbook(out)
+            hit = [c for ws in wb.worksheets for row in ws.iter_rows() for c in row
+                   if isinstance(c.value, str) and "Şəkər" in c.value]
+            self.assertTrue(hit)
+            self.assertTrue(all(c.value == unicodedata.normalize("NFC", c.value) for c in hit))
+            self.assertTrue(all(c.quotePrefix for c in hit if c.value.startswith("=")))
+
+    def test_workdir_behind_symlink(self):  # macOS: /var is a symlink to /private/var
+        import workdir
+        with tempfile.TemporaryDirectory() as tmp:
+            real = Path(tmp) / "private"
+            real.mkdir()
+            link = Path(tmp) / "var"
+            link.symlink_to(real, target_is_directory=True)
+            made = Path(tempfile.mkdtemp(prefix="review_", dir=link))
+            (made / workdir.MARKER).write_text("x")
+            self.assertEqual(workdir.clean(made), "")
+            self.assertFalse(made.exists())
+
+    def test_live_link_slug_keeps_azerbaijani_letters(self):
+        from live_link import slug
+        self.assertEqual(slug("Əlaqə şöbəsi"), "Elaqesobesi")
+
+    def test_setup_live_sh_runs_with_stubs(self):
+        import shutil
+        if not shutil.which("bash") or not shutil.which("openssl"):
+            self.skipTest("bash/openssl missing")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, stub = Path(tmp) / "home", Path(tmp) / "bin"
+            home.mkdir()
+            stub.mkdir()
+            for name in ("python3", "pgrep"):  # python3 -m pip succeeds; no OBS is running
+                f = stub / name
+                f.write_text("#!/bin/sh\nexit " + ("1" if name == "pgrep" else "0") + "\n")
+                f.chmod(0o755)
+            env = dict(os.environ, HOME=str(home), PATH=f"{stub}:{os.environ['PATH']}")
+            if sys.platform == "darwin":
+                (home / "x").mkdir()
+            r = subprocess.run(["bash", str(ROOT / "scripts" / "setup_live.sh")], env=env, capture_output=True, text=True)
+            if sys.platform == "darwin":
+                self.skipTest("needs OBS.app logic; run by hand on a Mac")
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            pw = (home / ".assignment-review" / "obs_password.txt").read_text()
+            self.assertEqual(len(pw), 24)
+            cfg = json.loads((home / ".config/obs-studio/plugin_config/obs-websocket/config.json").read_text())
+            self.assertEqual(cfg["server_password"], pw)
+            self.assertTrue((home / ".config/obs-studio/basic/scenes/Lesson.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

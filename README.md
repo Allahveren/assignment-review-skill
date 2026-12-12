@@ -59,7 +59,7 @@ The main `SKILL.md` holds the general rules and a workflow checklist. Detailed m
 
 ## Scripts
 
-They need Python 3 and `openpyxl` (`pip install openpyxl`). Each script states in its header what it reads and writes; none uses the network. Read the headers before first use.
+They need Python 3 and `openpyxl` (`pip install openpyxl`). On macOS see [`references/macos.md`](references/macos.md). Each script states in its header what it reads and writes; none uses the network. Read the headers before first use.
 
 | Script | What it does |
 |---|---|

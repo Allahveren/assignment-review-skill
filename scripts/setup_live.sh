@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-time setup for live lessons on macOS (also works on Linux if OBS is installed): OBS, remote-control port,
 # lesson profile/scene, Python packages.   Run:  bash scripts/setup_live.sh
-# Not tested on a real Mac yet; report any error.
+# Checked statically (bash -n, shellcheck) and in a Linux sandbox with stubs; not yet run on a real Mac.
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 cfg="$HOME/.assignment-review"; mkdir -p "$cfg"
@@ -16,19 +16,29 @@ if [[ "$(uname)" == "Darwin" ]]; then
 else
   obs="$HOME/.config/obs-studio"; scene_src="$repo/assets/obs/Lesson_scene.json"
 fi
-pgrep -x obs >/dev/null 2>&1 && { echo "Close OBS first, then run this script again."; exit 1; }
+# macOS names the process "OBS" (capital letters), Linux "obs": match both
+pgrep -xi obs >/dev/null 2>&1 && { echo "Close OBS first, then run this script again."; exit 1; }
 
 mkdir -p "$obs/basic/profiles/Lesson" "$obs/basic/scenes" "$obs/plugin_config/obs-websocket"
 cp "$repo/assets/obs/Lesson_basic.ini" "$obs/basic/profiles/Lesson/basic.ini"
 cp "$scene_src" "$obs/basic/scenes/Lesson.json"
 
 pwfile="$cfg/obs_password.txt"
-[[ -s "$pwfile" ]] || { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24 >"$pwfile"; chmod 600 "$pwfile"; }
+# (not "tr </dev/urandom | head": SIGPIPE makes that pipeline fail under pipefail and the script would stop here)
+[[ -s "$pwfile" ]] || { openssl rand -hex 12 | tr -d '\n' >"$pwfile"; chmod 600 "$pwfile"; }
 pw="$(cat "$pwfile")"
 printf '{"server_enabled": true, "server_port": 4455, "alerts_enabled": false, "auth_required": true, "server_password": "%s"}\n' "$pw" \
   >"$obs/plugin_config/obs-websocket/config.json"
 
-python3 -m pip install --user websocket-client google-api-python-client google-auth-oauthlib
+command -v python3 >/dev/null || { echo "python3 not found. On a Mac run: xcode-select --install   (or brew install python), then run this script again."; exit 1; }
+pkgs="openpyxl websocket-client google-api-python-client google-auth-oauthlib"
+# shellcheck disable=SC2086  # $pkgs is a fixed list of package names
+if ! python3 -m pip install --user $pkgs 2>/dev/null; then
+  # Homebrew Python refuses system-wide/--user installs (PEP 668): use a private virtual environment instead.
+  python3 -m venv "$cfg/venv"
+  "$cfg/venv/bin/python" -m pip install $pkgs
+  echo "Packages were installed into $cfg/venv. Run the live scripts with $cfg/venv/bin/python instead of python3."
+fi
 
 cat <<'MSG'
 

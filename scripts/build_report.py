@@ -10,7 +10,9 @@ Group figures (counts, average, highest, lowest) are computed here, never typed 
 Requires: openpyxl (pip install openpyxl).
 """
 import json
+import re
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,11 +44,26 @@ def neutralize(wb) -> int:
         for row in ws.iter_rows():
             for c in row:
                 if isinstance(c.value, str):
+                    c.value = unicodedata.normalize("NFC", c.value)  # one spelling of ş, ç, ğ, ö, ü, İ whatever the source OS
                     c.data_type = "s"
                     if c.value.startswith(FORMULA_START):
                         c.quotePrefix = True
                         risky += 1
     return risky
+
+
+def sheet_name_problems(names) -> list:
+    """Excel (Windows and Mac) refuses to open a workbook whose sheet names break these rules."""
+    problems, seen = [], set()
+    for n in names:
+        if not n or len(n) > 31:
+            problems.append(f"sheet name must be 1-31 characters: {n!r}")
+        if re.search(r"[\[\]:*?/\\]", n) or n.startswith("'") or n.endswith("'"):
+            problems.append(f"sheet name has a forbidden character ([ ] : * ? / \\ or a quote at the ends): {n!r}")
+        if n.lower() in seen:
+            problems.append(f"sheet names must differ (case ignored): {n!r}")
+        seen.add(n.lower())
+    return problems
 
 
 def header_row(ws, row, titles):
@@ -96,6 +113,10 @@ def group_figures(data):
 
 def build(data: dict, out: str) -> None:
     L = data["labels"]
+    names = [L["sheet_summary"], L["sheet_analysis"]] + ([L["sheet_errors"]] if data.get("errors_sheet") else [])
+    bad = sheet_name_problems(names)
+    if bad:
+        raise ValueError("; ".join(bad))
     wb = Workbook()
 
     # Report sheet 1: overall summary
@@ -205,6 +226,9 @@ def main() -> int:
         return 1
     try:
         build(data, sys.argv[2])
+    except ValueError as err:
+        print(f"Report not built: {err}", file=sys.stderr)
+        return 1
     except KeyError as err:
         print(f"Missing label or field in results file: {err}", file=sys.stderr)
         return 2
