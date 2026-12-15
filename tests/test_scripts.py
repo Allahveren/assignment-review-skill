@@ -473,6 +473,24 @@ class AnnotateTests(unittest.TestCase):
             self.assertTrue(any("Minor" in str(c.value) for row in openpyxl.load_workbook(out)["Sheet2"]["C1:E5"] for c in row))
             self.assertEqual(openpyxl.load_workbook(src)["Sheet1"].max_column, 3)  # original unchanged
 
+    def test_tab_colours_follow_outcome(self):
+        import openpyxl
+        with tempfile.TemporaryDirectory() as tmp:
+            src, fbp = self.make(tmp)
+            fb = json.loads(fbp.read_text())
+            fb["sheets"]["Sheet1"]["share"] = 0.5     # deduction -> red
+            fb["sheets"]["Sheet2"]["share"] = 1       # warning only, no deduction -> yellow
+            fbp.write_text(json.dumps(fb))
+            out = Path(tmp) / "o.xlsx"
+            self.assertEqual(self.run_it(src, fbp, out).returncode, 0)
+            wb = openpyxl.load_workbook(out)
+            self.assertEqual(wb["Sheet1"].sheet_properties.tabColor.rgb[-6:], "FF0000")
+            self.assertEqual(wb["Sheet2"].sheet_properties.tabColor.rgb[-6:], "FFC000")
+            fb["sheets"]["Sheet2"]["items"] = [{"type": "correct", "where": "A1", "text": "ok"}]
+            fbp.write_text(json.dumps(fb))
+            self.assertEqual(self.run_it(src, fbp, out).returncode, 0)
+            self.assertIsNone(openpyxl.load_workbook(out)["Sheet2"].sheet_properties.tabColor)
+
     def test_every_visible_sheet_needs_feedback_and_content_preserved(self):
         import openpyxl
         with tempfile.TemporaryDirectory() as tmp:

@@ -9,6 +9,7 @@ The per-item Correct / Warning / Error details do NOT go into the teacher's repo
 - The result is the **student's own workbook**: same sheets, answers, formulas, layout and order, only with feedback added. Never create a new or empty workbook and put the feedback in it. Start from the downloaded file every time.
 - **Every visible sheet of every student who submitted** gets its block; the script stops if a sheet is missing from the feedback.
 - Besides the block, each cell named in `where` is coloured (red Error, amber Warning, green Correct) and gets a cell note, so it is obvious which cell is wrong. Use exact cell addresses or ranges in `where`.
+- **Sheet tab colour:** red if points were deducted on that sheet (its `share` below 1), yellow if there are warnings or errors but no deduction (for example 2 of 10 sub-questions off while the sheet keeps full points), no colour if the sheet is fully correct. Pass the sheet's earned `share` in the feedback file so the colour matches the grade.
 - The script re-reads the original and the result and deletes the result if any cell value, formula or merged range changed. Do not bypass this check.
 
 ## Content

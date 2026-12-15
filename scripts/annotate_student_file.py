@@ -11,6 +11,8 @@ feedback.json (all texts in the teacher's language):
   "score_line": "Bal: 8.5 / 10",                       (optional)
   "sheets": {
     "Sheet name as in the student's file": {
+      "share": 1,            (share earned for this sheet: 1, 0.5 or 0; decides the tab colour)
+      "tab": "red|yellow|none",   (optional override of the tab colour)
       "summary": "One short sentence for this sheet",   (optional)
       "items": [{"type": "correct|warning|error", "where": "C12",
                  "text": "What is right or wrong and why", "fix": "Correct variant"}]
@@ -23,7 +25,9 @@ added beside the work. Never build a new workbook for the feedback. On every vis
 colored note block is placed to the right of the student's data (two empty columns after the last
 used column); every sheet must be listed in the feedback file, otherwise the script stops.
 Each cell named in "where" gets a matching colored fill (red/amber/green) and a cell note, unless
---no-highlight is given. After saving, the script re-reads both files and fails (and deletes the
+--no-highlight is given.
+The sheet tab is coloured by outcome: red if points were deducted on that sheet (share below 1), yellow if there are
+warnings/errors but no deduction (share 1), no colour if the sheet is fully correct. After saving, the script re-reads both files and fails (and deletes the
 output) if any original cell value, formula or merged range differs. The original is never overwritten.
 Reads and writes only the given files; no network. Does not run macros.
 Exit codes: 0 ok, 1 bad input, 3 file kind that cannot be annotated safely (charts, pivots,
@@ -147,6 +151,23 @@ def highlight(ws, spec: dict, labels: dict) -> None:
             c.comment = Comment(plain(note), labels["title"], width=320, height=120)
 
 
+TAB = {"red": "FF0000", "yellow": "FFC000"}
+
+
+def tab_color(spec: dict) -> str:
+    """red = points deducted, yellow = findings without deduction, none = fully correct."""
+    if spec.get("tab") in ("red", "yellow", "none"):
+        return spec["tab"]
+    findings = [i for i in spec.get("items", []) if i.get("type") in ("warning", "error")]
+    if "share" in spec:
+        if spec["share"] < 1:
+            return "red"
+        return "yellow" if findings else "none"
+    if any(i["type"] == "error" for i in findings):
+        return "red"
+    return "yellow" if findings else "none"
+
+
 def verify_preserved(src: Path, out: Path) -> list:
     """Every original cell (value or formula), merged range and sheet must still be in the output."""
     problems = []
@@ -193,6 +214,9 @@ def annotate(src: Path, feedback: dict, out: Path, do_highlight: bool = True) ->
             if item.get("type") not in COLORS:
                 print(f"Unknown item type on sheet {name}: {item.get('type')}", file=sys.stderr)
                 return 1
+        color = tab_color(spec)
+        if color != "none":
+            wb[name].sheet_properties.tabColor = TAB[color]
         if do_highlight:
             highlight(wb[name], spec, labels)
         add_block(wb[name], spec, labels, feedback.get("score_line", "") if name == next(iter(feedback["sheets"])) else "")
