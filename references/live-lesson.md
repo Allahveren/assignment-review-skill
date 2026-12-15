@@ -7,7 +7,7 @@ Free route for teachers on a personal Gmail account (no paid Zoom/Meet). Facts c
 1. Show the link and the draft Classroom announcement to the teacher. Post to Classroom only after approval (see `references/classroom.md`).
 2. After the same approval, create the recurring calendar event with `scripts/calendar_event.py` (dry run first, then `--confirm`): lesson days and time, the link, reminders (popup 60 and 10 min before; students invited by email get an email reminder 60 min before). Students are invited only with emails the teacher gives or Classroom shows; otherwise they rely on the Classroom announcement.
 3. Remind the teacher: open the link, sign in as moderator, start OBS recording.
-4. After the lesson, ask for the recording path. Show title, description and privacy (default `unlisted`). Run `scripts/youtube_upload.py` as a dry run first; add `--confirm` only after the teacher says to upload.
+4. After the lesson, ask for the recording path. Show title, description and privacy (default `unlisted`). **First, ask the teacher whether a YouTube channel and playlist already exist.** Run `python scripts/youtube_upload.py --list`, show the channels and playlists, and let the teacher pick; reuse them and never create a new channel or playlist. Only if the teacher says none exists, ask them to create one in YouTube Studio. Then run `scripts/youtube_upload.py` (with `--playlist-id`) as a dry run first; add `--confirm` only after the teacher says to upload.
 5. Never upload or post without that approval. Keep recordings out of the repo (`*.mp4` must stay untracked; recordings may show student faces).
 
 ## One-time setup on Windows (automatic part)

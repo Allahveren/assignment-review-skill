@@ -6,6 +6,7 @@ Setup: references/live-lesson.md.
 import os
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
+          "https://www.googleapis.com/auth/youtube.force-ssl",  # list channels/playlists, add to a playlist
           "https://www.googleapis.com/auth/calendar.events"]
 CFG = os.path.expanduser("~/.assignment-review")
 CLIENT_SECRET = os.path.join(CFG, "client_secret.json")
