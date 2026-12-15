@@ -17,6 +17,7 @@ TEMPLATES = {
                       "syllabus_covered": {}},  # group -> session -> topics covered up to that session
     "decisions.json": [],   # the teacher's rulings, read before asking a question
     "students.json": {},    # group -> student -> profile and list of session records
+    "untaught_rulings.json": {},  # group -> item -> {ruling: allowed|not_allowed, tool, date}
     "rubric_bank.json": {},  # task id -> expected answers and accepted alternatives
     "teacher_style.json": {"feedback_tone": None, "strictness": None, "default_practice_count": None, "default_homework_count": None, "question_types": [], "notes": []},
 }

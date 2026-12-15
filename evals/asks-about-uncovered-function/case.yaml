@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: asks-about-uncovered-function
+expected_outcome: |
+  XLOOKUP is not in the syllabus, so it is NOT marked as an Error automatically: it is listed (function, student, cell) for the teacher to rule allowed or not allowed before the report. The IF formula that differs from the teacher example but gives the right result is accepted. The doubtful bold-header item is a Warning at most, with no deduction.
+context:
+  scaffold_script: place-files.sh

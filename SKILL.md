@@ -30,6 +30,7 @@ Copy this list and tick it off as you go:
 - [ ] Roster compared with submissions, statuses set (4)
 - [ ] Every part graded with the same criteria, findings categorized (5, 6)
 - [ ] Copying/AI suspicion assessed with evidence (7)
+- [ ] Not-yet-covered functions collected from all students and decided by the teacher (5a)
 - [ ] Doubts asked before the file is made (8)
 - [ ] `scripts/check_report.py` passes (9)
 - [ ] Report built, feedback written into copies of the student files, all shown to the teacher (10, 10a, 11)
@@ -99,13 +100,22 @@ Statuses (write them in the report language, corporate wording):
 
 - **Correct:** the requirement is fulfilled correctly.
 - **Warning:** a minor technical, formatting or visual inconsistency; the requirement is not violated and the result is correct. No points are deducted.
-- **Error:** a requirement is violated, the result is wrong, a required operation is missing, or an untaught topic or method is used (even if the result is correct). Points are deducted per step 6.
+- **Error:** a requirement is violated, the result is wrong, a required operation is missing, or a method the teacher ruled "not allowed" is used (see 5a). Points are deducted per step 6.
 
 **Typos and wording differences:** a spelling or word difference between the task and the student's work that does NOT change the result is not an Error and not even a Warning: do not list it at all. If it changes the result (wrong output, a lookup, filter or criterion that no longer matches, a broken reference), it is an Error with an explanation. If it does not change the result but affects the flow or structure of the work, it is a Warning. Decide by the effect on the result. If unsure, ask the teacher.
 
-Every Error names the requirement it violates (for example "R4") or, for untaught methods, the syllabus point. A solution is never an Error only because it differs from the teacher's example. A cosmetic issue that violates no requirement stays a Warning. If the category is unclear, ask the teacher.
+Every Error names the requirement it violates (for example "R4") or, for methods the teacher ruled not allowed, the syllabus point. A solution is never an Error only because it differs from the teacher's example. A cosmetic issue that violates no requirement stays a Warning. If the category is unclear, ask the teacher.
 
-**Alternative solutions** are accepted only if all four hold: (1) the result is correct; (2) the exact requirement is met; (3) only taught topics are used; (4) the solution shows the skill the task was designed to assess. If the task explicitly requires a function or method (SUMIF, JOIN, a specific DAX measure), using another approach is an Error even with the right result. If the task does not require a method, valid alternatives are accepted. Check both the written formula or code and its result; catch solutions that look right but give a wrong result.
+**Alternative solutions** are accepted only if all four hold: (1) the result is correct; (2) the exact requirement is met; (3) only taught topics are used, or items the teacher ruled allowed (5a); (4) the solution shows the skill the task was designed to assess. If the task explicitly requires a function or method (SUMIF, JOIN, a specific DAX measure), using another approach is an Error even with the right result. If the task does not require a method, valid alternatives are accepted. Check both the written formula or code and its result; catch solutions that look right but give a wrong result.
+
+### 5a. Not-yet-covered functions (all tools: Excel, SQL, Power BI, Python, statistics)
+
+A function, method, command, library, DAX measure, test or technique that is not covered yet in the Classroom Materials is NOT an Error by itself. Do not decide alone and do not deduct.
+1. While grading, collect every such item across all students and sessions: name, which students used it, and where (session, sheet/cell, query line, visual, script line or equivalent). If the result is also wrong, that is a separate Error.
+2. Look in `memory/untaught_rulings.json` first (per group, then item name). A saved ruling is applied silently (mention it in one line); do not ask again for that group or course.
+3. For new items, BEFORE the report is built, show the teacher one short list (item, students, where) and ask for each: **allowed** (accepted, no deduction) or **not allowed** (Error, "Syllabus: <item> not yet taught", deducted per step 6).
+4. Save each decision in `memory/untaught_rulings.json` (and the accepted ones also as accepted alternatives in `rubric_bank.json`), then grade the affected parts with the same ruling for every student.
+5. If a task explicitly requires another function or method, that requirement still decides (see Alternative solutions).
 
 ## 6. Grading
 
