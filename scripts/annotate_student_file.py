@@ -2,7 +2,7 @@
 """Write the review feedback into a COPY of a student's Excel file.
 
 Usage:
-  python3 scripts/annotate_student_file.py student.xlsx feedback.json out.xlsx
+  python3 scripts/annotate_student_file.py student.xlsx feedback.json out.xlsx [--no-highlight]
 
 feedback.json (all texts in the teacher's language):
 {
@@ -18,19 +18,25 @@ feedback.json (all texts in the teacher's language):
   }
 }
 
-For every listed sheet a clearly designed note block is placed to the right of the student's
-own data (two empty columns after the last used column), next to the task. Nothing in the
-student's cells is changed. The original file is never overwritten.
+The output is the STUDENT'S OWN WORKBOOK (same sheets, answers, formulas, layout) with feedback
+added beside the work. Never build a new workbook for the feedback. On every visible sheet a
+colored note block is placed to the right of the student's data (two empty columns after the last
+used column); every sheet must be listed in the feedback file, otherwise the script stops.
+Each cell named in "where" gets a matching colored fill (red/amber/green) and a cell note, unless
+--no-highlight is given. After saving, the script re-reads both files and fails (and deletes the
+output) if any original cell value, formula or merged range differs. The original is never overwritten.
 Reads and writes only the given files; no network. Does not run macros.
 Exit codes: 0 ok, 1 bad input, 3 file kind that cannot be annotated safely (charts, pivots,
 images, .xls, .csv): give the feedback as a separate file instead.
 """
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
 
 from openpyxl import load_workbook
+from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
@@ -107,7 +113,60 @@ def add_block(ws, spec: dict, labels: dict, score_line: str = "") -> None:
         row += 1
 
 
-def annotate(src: Path, feedback: dict, out: Path) -> int:
+CELL_RE = re.compile(r"^\$?([A-Z]{1,3})\$?(\d{1,7})$")
+STRONG = {"correct": "A9D18E", "warning": "FFD966", "error": "F4B183"}
+RANK = {"correct": 0, "warning": 1, "error": 2}
+
+
+def highlight(ws, spec: dict, labels: dict) -> None:
+    """Colour the cells named in 'where' (single cells or ranges) and attach a short note. Values stay untouched."""
+    worst = {}
+    for item in spec.get("items", []):
+        for part in re.split(r"[;,\s]+", str(item.get("where", "")).replace("\u2013", ":")):
+            part = part.split("!")[-1]
+            ends = part.split(":")
+            if not all(CELL_RE.match(e) for e in ends) or len(ends) > 2:
+                continue
+            try:
+                got = ws[part.replace("$", "")]
+                cells = [got] if not isinstance(got, tuple) else [c for row in got for c in (row if isinstance(row, tuple) else (row,))]
+            except ValueError:
+                continue
+            if len(cells) > 60:
+                continue
+            for c in cells:
+                if RANK[item["type"]] >= worst.get(c.coordinate, (-1,))[0]:
+                    worst[c.coordinate] = (RANK[item["type"]], item)
+    for coord, (_, item) in worst.items():
+        c = ws[coord]
+        c.fill = PatternFill("solid", fgColor=STRONG[item["type"]])
+        note = f"{labels[item['type']]}: {item.get('text', '')}"
+        if item.get("fix"):
+            note += f"\n{labels['fix']}: {item['fix']}"
+        if c.comment is None:
+            c.comment = Comment(plain(note), labels["title"], width=320, height=120)
+
+
+def verify_preserved(src: Path, out: Path) -> list:
+    """Every original cell (value or formula), merged range and sheet must still be in the output."""
+    problems = []
+    a = load_workbook(src, keep_vba=src.suffix.lower() == ".xlsm")
+    b = load_workbook(out, keep_vba=src.suffix.lower() == ".xlsm")
+    for name in a.sheetnames:
+        if name not in b.sheetnames:
+            problems.append(f"Sheet missing in output: {name}")
+            continue
+        wa, wb_ = a[name], b[name]
+        for row in wa.iter_rows():
+            for c in row:
+                if c.value is not None and wb_[c.coordinate].value != c.value:
+                    problems.append(f"{name}!{c.coordinate} changed")
+        if {str(m) for m in wa.merged_cells.ranges} - {str(m) for m in wb_.merged_cells.ranges}:
+            problems.append(f"{name}: merged ranges changed")
+    return problems
+
+
+def annotate(src: Path, feedback: dict, out: Path, do_highlight: bool = True) -> int:
     problem = check_file(src)
     if problem:
         print(problem, "Give the feedback as a separate file.", file=sys.stderr)
@@ -125,23 +184,35 @@ def annotate(src: Path, feedback: dict, out: Path) -> int:
     if missing:
         print("Sheets not found in the student's file: " + ", ".join(missing), file=sys.stderr)
         return 1
+    uncovered = [n for n in wb.sheetnames if wb[n].sheet_state == "visible" and n not in feedback.get("sheets", {})]
+    if uncovered:
+        print("Every visible sheet needs a feedback block. Missing: " + ", ".join(uncovered), file=sys.stderr)
+        return 1
     for name, spec in feedback.get("sheets", {}).items():
         for item in spec.get("items", []):
             if item.get("type") not in COLORS:
                 print(f"Unknown item type on sheet {name}: {item.get('type')}", file=sys.stderr)
                 return 1
+        if do_highlight:
+            highlight(wb[name], spec, labels)
         add_block(wb[name], spec, labels, feedback.get("score_line", "") if name == next(iter(feedback["sheets"])) else "")
     wb.save(out)
+    problems = verify_preserved(src, out)
+    if problems:
+        out.unlink(missing_ok=True)
+        print("The student's content was not preserved, output deleted: " + "; ".join(problems[:10]), file=sys.stderr)
+        return 1
     return 0
 
 
 def main() -> int:
-    if len(sys.argv) != 4:
+    args = [a for a in sys.argv[1:] if a != "--no-highlight"]
+    if len(args) != 3:
         print(__doc__)
         return 1
     try:
-        feedback = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
-        return annotate(Path(sys.argv[1]), feedback, Path(sys.argv[3]))
+        feedback = json.loads(Path(args[1]).read_text(encoding="utf-8"))
+        return annotate(Path(args[0]), feedback, Path(args[2]), "--no-highlight" not in sys.argv)
     except (OSError, json.JSONDecodeError, zipfile.BadZipFile, KeyError) as err:
         print(f"Cannot annotate: {err}", file=sys.stderr)
         return 1

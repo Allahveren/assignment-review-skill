@@ -147,7 +147,7 @@ The file reads as the teacher's own review: no mention of AI, automatic checking
 
 ## 10a. Feedback inside each student's file
 
-For every student who submitted, write the findings into a copy of their own file, on each sheet next to that part's task, as a clearly designed note block: what is correct, what is wrong and why, the correct version. Follow `references/student-feedback.md` and use `scripts/annotate_student_file.py`. Originals are never changed; copies stay in the temporary folder until the teacher approves; delivery is in step 12.
+For every student who submitted, write the findings into a copy of their own file (the student's own workbook with everything kept; never a new or empty workbook), on EVERY sheet next to that part's task, as a clearly designed colored note block, with the cited cells coloured: what is correct, what is wrong and why, the correct version. Follow `references/student-feedback.md` and use `scripts/annotate_student_file.py`. Originals are never changed; copies stay in the temporary folder until the teacher approves; delivery is in step 12.
 
 ## 11. Approval
 
