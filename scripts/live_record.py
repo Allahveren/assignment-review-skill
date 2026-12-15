@@ -2,7 +2,7 @@
 """Control OBS recording through obs-websocket: start | pause | resume | stop | status.
 
 Needs: pip install websocket-client; OBS running; password in ~/.assignment-review/obs_password.txt
-(created by scripts/setup_live.ps1). Local connection only. `stop` prints the recording file path.
+(created by scripts/setup_live.ps1 on Windows or scripts/setup_live.sh on macOS). Local connection only. `stop` prints the recording file path.
 """
 import argparse
 import base64
@@ -11,7 +11,10 @@ import json
 import os
 import sys
 
-import websocket  # websocket-client
+try:
+    import websocket  # websocket-client
+except ImportError:
+    sys.exit("websocket-client is missing. Run the setup script (setup_live.ps1 / setup_live.sh) or: python3 -m pip install websocket-client")
 
 REQ = {"start": "StartRecord", "pause": "PauseRecord", "resume": "ResumeRecord",
        "stop": "StopRecord", "status": "GetRecordStatus"}
@@ -28,12 +31,15 @@ def main() -> None:
     p.add_argument("--port", type=int, default=4455)
     p.add_argument("--password-file", default=os.path.expanduser("~/.assignment-review/obs_password.txt"))
     a = p.parse_args()
-    password = open(a.password_file).read().strip() if os.path.exists(a.password_file) else ""
+    password = ""
+    if os.path.exists(a.password_file):
+        with open(a.password_file, encoding="utf-8-sig") as fh:  # utf-8-sig: tolerate a BOM written by Windows PowerShell
+            password = fh.read().strip()
 
     try:
         ws = websocket.create_connection(f"ws://127.0.0.1:{a.port}", timeout=10)
     except OSError:
-        sys.exit("Cannot reach OBS. Is OBS open and is the remote port enabled (setup_live.ps1)?")
+        sys.exit("Cannot reach OBS. Is OBS open and is the remote port enabled (setup_live.ps1 / setup_live.sh)?")
     hello = json.loads(ws.recv())["d"]
     ident = {"rpcVersion": 1}
     if "authentication" in hello:

@@ -25,6 +25,10 @@ def credentials(client_secret: str = CLIENT_SECRET, token: str = TOKEN):
         else:
             creds = InstalledAppFlow.from_client_secrets_file(client_secret, SCOPES).run_local_server(port=0)
         os.makedirs(os.path.dirname(token), exist_ok=True)
-        with open(token, "w") as f:
+        with open(token, "w", encoding="utf-8") as f:
             f.write(creds.to_json())
+        try:
+            os.chmod(token, 0o600)  # the token gives access to the account: owner only (no effect on Windows)
+        except OSError:
+            pass
     return creds
