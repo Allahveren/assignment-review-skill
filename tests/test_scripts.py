@@ -443,7 +443,8 @@ class AnnotateTests(unittest.TestCase):
               "score_line": "Score: 9 / 10",
               "sheets": {"Sheet1": {"summary": "Mostly right.", "items": [
                   {"type": "error", "where": "C1", "text": "=BAD() wrong range", "fix": "=A1&B1"},
-                  {"type": "correct", "where": "A1", "text": "Fine"}]}}}
+                  {"type": "correct", "where": "A1", "text": "Fine"}]},
+                         "Sheet2": {"items": [{"type": "warning", "where": "A1:A1", "text": "Minor"}]}}}
         fbp = Path(tmp) / "fb.json"
         fbp.write_text(json.dumps(fb), encoding="utf-8")
         return src, fbp
@@ -465,8 +466,57 @@ class AnnotateTests(unittest.TestCase):
             self.assertIn("Score: 9 / 10", ws["E1"].value)
             texts = [c.value for row in ws["E1:G6"] for c in row if c.value]
             self.assertTrue(any(str(t).startswith("'=BAD()") for t in texts))  # never a live formula
-            self.assertEqual(openpyxl.load_workbook(out)["Sheet2"].max_column, 1)  # unlisted sheet untouched
+            ws1 = openpyxl.load_workbook(out)["Sheet1"]
+            self.assertEqual(ws1["C1"].fill.fgColor.rgb[-6:], "F4B183")  # cited cell coloured, value untouched
+            self.assertIn("wrong range", ws1["C1"].comment.text)
+            self.assertEqual(openpyxl.load_workbook(out)["Sheet2"]["A1"].value, "keep")
+            self.assertTrue(any("Minor" in str(c.value) for row in openpyxl.load_workbook(out)["Sheet2"]["C1:E5"] for c in row))
             self.assertEqual(openpyxl.load_workbook(src)["Sheet1"].max_column, 3)  # original unchanged
+
+    def test_tab_colours_follow_outcome(self):
+        import openpyxl
+        with tempfile.TemporaryDirectory() as tmp:
+            src, fbp = self.make(tmp)
+            fb = json.loads(fbp.read_text())
+            fb["sheets"]["Sheet1"]["share"] = 0.5     # deduction -> red
+            fb["sheets"]["Sheet2"]["share"] = 1       # warning only, no deduction -> yellow
+            fbp.write_text(json.dumps(fb))
+            out = Path(tmp) / "o.xlsx"
+            self.assertEqual(self.run_it(src, fbp, out).returncode, 0)
+            wb = openpyxl.load_workbook(out)
+            self.assertEqual(wb["Sheet1"].sheet_properties.tabColor.rgb[-6:], "FF0000")
+            self.assertEqual(wb["Sheet2"].sheet_properties.tabColor.rgb[-6:], "FFC000")
+            fb["sheets"]["Sheet2"]["items"] = [{"type": "correct", "where": "A1", "text": "ok"}]
+            fbp.write_text(json.dumps(fb))
+            self.assertEqual(self.run_it(src, fbp, out).returncode, 0)
+            self.assertIsNone(openpyxl.load_workbook(out)["Sheet2"].sheet_properties.tabColor)
+
+    def test_every_visible_sheet_needs_feedback_and_content_preserved(self):
+        import openpyxl
+        with tempfile.TemporaryDirectory() as tmp:
+            src, fbp = self.make(tmp)
+            wb = openpyxl.load_workbook(src)
+            wb["Sheet1"].merge_cells("A3:B3")
+            wb["Sheet1"]["A3"] = "merged title"
+            for i in range(5, 15):
+                wb["Sheet1"].cell(i, 1, i)
+                wb["Sheet1"].cell(i, 2, f"=A{i}*2")
+            wb.save(src)
+            out = Path(tmp) / "out.xlsx"
+            self.assertEqual(self.run_it(src, fbp, out).returncode, 0)
+            a, b = openpyxl.load_workbook(src), openpyxl.load_workbook(out)
+            for name in a.sheetnames:
+                for row in a[name].iter_rows():
+                    for c in row:
+                        if c.value is not None:
+                            self.assertEqual(b[name][c.coordinate].value, c.value)
+            self.assertIn("A3:B3", [str(m) for m in b["Sheet1"].merged_cells.ranges])
+            fb = json.loads(fbp.read_text())
+            del fb["sheets"]["Sheet2"]
+            fbp.write_text(json.dumps(fb))
+            r = self.run_it(src, fbp, Path(tmp) / "o3.xlsx")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("Sheet2", r.stderr)
 
     def test_refuses_same_file_and_unknown_sheet_and_csv(self):
         with tempfile.TemporaryDirectory() as tmp:
