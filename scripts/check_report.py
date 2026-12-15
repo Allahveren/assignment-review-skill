@@ -6,6 +6,7 @@ Usage: python3 scripts/check_report.py results.json
 Reads one JSON file (layout in references/data-format.md), writes nothing, uses no network.
 Prints every problem found and exits with 1 if there is any, 0 otherwise.
 """
+import unicodedata
 import json
 import math
 import sys
@@ -36,8 +37,17 @@ def late_penalty(rec: dict, rule: dict, max_points: float) -> float:
     return round(rule["points"] * max_points / 10, 4)
 
 
+def _nfc(text):
+    return unicodedata.normalize("NFC", text) if isinstance(text, str) else text
+
+
 def check(data: dict) -> list:
     problems = []
+    # Names may arrive in NFC (Classroom) or NFD (macOS file names): compare them in one form.
+    data = dict(data)
+    data["roster"] = [_nfc(n) for n in data.get("roster", [])]
+    for key in ("students", "earlier_sessions"):
+        data[key] = [dict(r, name=_nfc(r.get("name"))) if isinstance(r, dict) else r for r in data.get(key, [])]
     max_points = data.get("max_points", 10)
     step = data.get("rounding_step", 0.5 if max_points <= 10 else 1)
     allowed = set(data.get("allowed_shares", [0, 0.5, 1]))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the 3-sheet Excel report from a results file.
+"""Build the Excel report (2 sheets; 3 with "errors_sheet": true) from a results file.
 
 Usage: python3 scripts/build_report.py results.json report.xlsx
 
@@ -10,7 +10,9 @@ Group figures (counts, average, highest, lowest) are computed here, never typed 
 Requires: openpyxl (pip install openpyxl).
 """
 import json
+import re
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,11 +44,26 @@ def neutralize(wb) -> int:
         for row in ws.iter_rows():
             for c in row:
                 if isinstance(c.value, str):
+                    c.value = unicodedata.normalize("NFC", c.value)  # one spelling of ş, ç, ğ, ö, ü, İ whatever the source OS
                     c.data_type = "s"
                     if c.value.startswith(FORMULA_START):
                         c.quotePrefix = True
                         risky += 1
     return risky
+
+
+def sheet_name_problems(names) -> list:
+    """Excel (Windows and Mac) refuses to open a workbook whose sheet names break these rules."""
+    problems, seen = [], set()
+    for n in names:
+        if not n or len(n) > 31:
+            problems.append(f"sheet name must be 1-31 characters: {n!r}")
+        if re.search(r"[\[\]:*?/\\]", n) or n.startswith("'") or n.endswith("'"):
+            problems.append(f"sheet name has a forbidden character ([ ] : * ? / \\ or a quote at the ends): {n!r}")
+        if n.lower() in seen:
+            problems.append(f"sheet names must differ (case ignored): {n!r}")
+        seen.add(n.lower())
+    return problems
 
 
 def header_row(ws, row, titles):
@@ -103,6 +120,10 @@ def group_figures(data):
 
 def build(data: dict, out: str) -> None:
     L = data["labels"]
+    names = [L["sheet_summary"], L["sheet_analysis"]] + ([L["sheet_errors"]] if data.get("errors_sheet") else [])
+    bad = sheet_name_problems(names)
+    if bad:
+        raise ValueError("; ".join(bad))
     wb = Workbook()
 
     # Report sheet 1: overall summary
@@ -162,19 +183,21 @@ def build(data: dict, out: str) -> None:
             ws.append([line])
     widths(ws, [24, 12, 24, 12, 24, 26, 12, 40, 36, 50, 10, 24])
 
-    # Report sheet 2: errors and warnings
-    ws = wb.create_sheet(L["sheet_errors"])
-    header_row(ws, 1, [L["student"], L["session"], L["task"], L["where"], L["what"], L["comment"], L["correct_version"], L["type"], L["link"]])
-    ws.freeze_panes = "A2"
-    for s in data["students"] + earlier:
-        for i in s.get("issues", []):
-            comment = i.get("comment", "")
-            if i.get("requirement"):
-                comment = f"{i['requirement']}. {comment}" if comment else i["requirement"]
-            ws.append([s["name"], s.get("session") or data.get("session", ""), i.get("task", ""), i.get("where", ""), i.get("what", ""), comment,
-                       i.get("correct_version", ""), L[i["type"]], i.get("link", "")])
-            ws.cell(ws.max_row, 8).fill = PatternFill("solid", fgColor=FILLS[i["type"]])
-    widths(ws, [24, 14, 12, 18, 36, 50, 36, 12, 30])
+    # Report sheet 2: errors and warnings. Off by default: the per-item feedback is written into each student's own file
+    # (scripts/annotate_student_file.py). Set "errors_sheet": true in the results file to add it.
+    if data.get("errors_sheet"):
+        ws = wb.create_sheet(L["sheet_errors"])
+        header_row(ws, 1, [L["student"], L["session"], L["task"], L["where"], L["what"], L["comment"], L["correct_version"], L["type"], L["link"]])
+        ws.freeze_panes = "A2"
+        for s in data["students"] + earlier:
+            for i in s.get("issues", []):
+                comment = i.get("comment", "")
+                if i.get("requirement"):
+                    comment = f"{i['requirement']}. {comment}" if comment else i["requirement"]
+                ws.append([s["name"], s.get("session") or data.get("session", ""), i.get("task", ""), i.get("where", ""), i.get("what", ""), comment,
+                           i.get("correct_version", ""), L[i["type"]], i.get("link", "")])
+                ws.cell(ws.max_row, 8).fill = PatternFill("solid", fgColor=FILLS[i["type"]])
+        widths(ws, [24, 14, 12, 18, 36, 50, 36, 12, 30])
 
     # Report sheet 3: student analysis
     ws = wb.create_sheet(L["sheet_analysis"])
@@ -210,6 +233,9 @@ def main() -> int:
         return 1
     try:
         build(data, sys.argv[2])
+    except ValueError as err:
+        print(f"Report not built: {err}", file=sys.stderr)
+        return 1
     except KeyError as err:
         print(f"Missing label or field in results file: {err}", file=sys.stderr)
         return 2

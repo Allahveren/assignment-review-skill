@@ -1,0 +1,18 @@
+{
+  "name": "Lesson",
+  "current_scene": "Lesson",
+  "current_program_scene": "Lesson",
+  "scene_order": [{"name": "Lesson"}],
+  "sources": [
+    {"id": "monitor_capture", "name": "Screen", "versioned_id": "monitor_capture", "settings": {}, "enabled": true, "muted": false, "volume": 1.0},
+    {"id": "window_capture", "name": "Jitsi window", "versioned_id": "window_capture", "settings": {}, "enabled": true, "muted": false, "volume": 1.0},
+    {"id": "wasapi_output_capture", "name": "Student voices", "versioned_id": "wasapi_output_capture", "settings": {"device_id": "default"}, "enabled": true, "muted": false, "volume": 1.0},
+    {"id": "wasapi_input_capture", "name": "Microphone", "versioned_id": "wasapi_input_capture", "settings": {"device_id": "default"}, "enabled": true, "muted": false, "volume": 1.0},
+    {"id": "scene", "name": "Lesson", "versioned_id": "scene", "settings": {
+      "id_counter": 2,
+      "items": [
+        {"name": "Screen", "id": 1, "visible": true, "pos": {"x": 0.0, "y": 0.0}, "scale": {"x": 1.0, "y": 1.0}},
+        {"name": "Jitsi window", "id": 2, "visible": true, "pos": {"x": 1280.0, "y": 0.0}, "scale": {"x": 0.35, "y": 0.35}}
+      ]}, "enabled": true, "muted": false, "volume": 1.0}
+  ]
+}
