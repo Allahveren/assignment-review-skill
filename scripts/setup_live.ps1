@@ -9,6 +9,7 @@ New-Item -ItemType Directory -Force $cfg | Out-Null
 # 1. Install OBS (skip if present)
 if (-not (Test-Path "C:\Program Files\obs-studio\bin\64bit\obs64.exe")) {
     winget install --id OBSProject.OBSStudio -e --accept-source-agreements --accept-package-agreements
+    if ($LASTEXITCODE -ne 0) { throw "OBS installation failed." }
 } else { Write-Host "OBS already installed." }
 
 # 2. Lesson profile and scene collection (OBS must be closed)
@@ -32,7 +33,9 @@ New-Item -ItemType Directory -Force $wsDir | Out-Null
     ConvertTo-Json | Set-Content (Join-Path $wsDir "config.json")
 
 # 4. Python packages
-python -m pip install --user websocket-client google-api-python-client google-auth-oauthlib
+$py = if (Get-Command py -ErrorAction SilentlyContinue) { "py" } elseif (Get-Command python -ErrorAction SilentlyContinue) { "python" } else { throw "Python 3 is not installed (python.org or: winget install Python.Python.3.12)." }
+& $py -m pip install --user websocket-client google-api-python-client google-auth-oauthlib
+if ($LASTEXITCODE -ne 0) { throw "pip install failed." }
 
 Write-Host "`nDone. Next: open OBS, choose Profile > Lesson and Scene Collection > Lesson, then in the 'Jitsi window' source pick the Jitsi window during the lesson."
 Write-Host "YouTube access (one time, manual): see references/live-lesson.md step 4."
