@@ -75,6 +75,13 @@ def penalty_text(L, r):
     return L["late_penalty_note"].format(points=f"{pen:g}", delay=r.get("late_by", ""))
 
 
+def mentor_note(L, s):
+    """Short data only (score, late note). Students who did not submit get the plain "not submitted" label."""
+    if s["status"] == "not_submitted":
+        return L["status_not_submitted"]
+    return "\n".join(x for x in (s.get("notes", ""), penalty_text(L, s)) if x)
+
+
 def late_list(L, data, name):
     """Late submissions of one student across sessions, for the analysis sheet."""
     out = []
@@ -122,7 +129,7 @@ def build(data: dict, out: str) -> None:
             evidence = (evidence + "; " if evidence else "") + L["similar_to"] + ": " + ", ".join(susp["similar_to"])
         row = [s["name"], s.get("score"), s.get("correct", 0), s.get("warning", 0), s.get("error", 0),
                status_text(L, s), L["level_" + susp["level"]] if susp.get("level") else "", evidence,
-               "\n".join(x for x in (s.get("notes", ""), penalty_text(L, s)) if x), s.get("feedback", "")]
+               mentor_note(L, s), s.get("feedback") or (L["status_not_submitted"] if s["status"] == "not_submitted" else "")]
         if has_label:
             row.append(s.get("grade_label", ""))
         if has_pen:

@@ -116,6 +116,8 @@ def check_record(s, cfg, weights, n_parts, problems, roster_member):
     if status == "not_submitted":
         if any(parts):
             problems.append(f"{name}: not submitted but part shares are not zero.")
+        if s.get("notes") and len(s["notes"]) > 60:
+            problems.append(f"{name}: mentor notes must be short data only (score, delay), not prose.")
         if s.get("score") is not None:
             problems.append(f"{name}: not submitted must have no score (null); the teacher decides what to enter.")
     else:
