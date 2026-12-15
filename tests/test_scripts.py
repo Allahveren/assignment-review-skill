@@ -250,7 +250,7 @@ class Scripts(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertFalse(out.exists())
 
-    def test_build_report_has_three_sheets_and_figures(self):
+    def test_build_report_has_two_sheets_by_default_and_figures(self):
         try:
             import openpyxl
         except ImportError:
@@ -260,7 +260,7 @@ class Scripts(unittest.TestCase):
             r = self.run_script("build_report.py", str(ROOT / "assets" / "results_example.json"), str(out))
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             wb = openpyxl.load_workbook(out)
-            self.assertEqual(len(wb.sheetnames), 3)
+            self.assertEqual(len(wb.sheetnames), 2)  # per-item feedback lives in the student files
             figures = [c.value for c in wb.worksheets[0][2]][:6]
             self.assertEqual(figures, [5, 3, 1, 9.17, 9.5, 8.5])  # extension and not submitted excluded from the average
 
@@ -272,6 +272,7 @@ class Scripts(unittest.TestCase):
         evil = ['=WEBSERVICE("http://example.invalid/x")', '+SUM(1,1)', '-2+3', '@SUM(1)',
                 '=HYPERLINK("http://example.invalid","x")', "\t=1+1", "\r=1+1"]
         d = data()
+        d["errors_sheet"] = True
         s0 = d["students"][0]
         s0["notes"], s0["feedback"] = evil[0], evil[1]
         s0.setdefault("issues", []).append({"task": "1", "where": evil[2], "what": evil[3], "comment": evil[4],
@@ -376,10 +377,15 @@ class LatePenaltyAndEarlierSessions(unittest.TestCase):
             self.skipTest("openpyxl not installed")
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "r.xlsx"
+            res = Path(tmp) / "res.json"
+            d = data()
+            d["errors_sheet"] = True
+            res.write_text(json.dumps(d), encoding="utf-8")
             r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_report.py"),
-                                str(ROOT / "assets" / "results_example.json"), str(out)], capture_output=True, text=True)
+                                str(res), str(out)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             wb = openpyxl.load_workbook(out)
+            self.assertEqual(len(wb.sheetnames), 3)
             summary = [[c for c in row] for row in wb.worksheets[0].iter_rows(values_only=True)]
             flat = [str(c) for row in summary for c in row if c is not None]
             self.assertIn("Earlier sessions", flat)
@@ -415,6 +421,140 @@ class WorkDir(unittest.TestCase):
         finally:
             os.chdir(old)
             workdir.clean(path)
+
+
+class AnnotateTests(unittest.TestCase):
+    def setUp(self):
+        try:
+            import openpyxl  # noqa: F401
+        except ImportError:
+            self.skipTest("openpyxl not installed")
+
+    def make(self, tmp):
+        import openpyxl
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Sheet1"
+        ws["A1"], ws["B1"], ws["C1"] = "x", "y", "=A1&B1"
+        wb.create_sheet("Sheet2")["A1"] = "keep"
+        src = Path(tmp) / "student.xlsx"
+        wb.save(src)
+        fb = {"labels": {"title": "Feedback", "correct": "Correct", "warning": "Warning", "error": "Error", "fix": "Correct version"},
+              "score_line": "Score: 9 / 10",
+              "sheets": {"Sheet1": {"summary": "Mostly right.", "items": [
+                  {"type": "error", "where": "C1", "text": "=BAD() wrong range", "fix": "=A1&B1"},
+                  {"type": "correct", "where": "A1", "text": "Fine"}]}}}
+        fbp = Path(tmp) / "fb.json"
+        fbp.write_text(json.dumps(fb), encoding="utf-8")
+        return src, fbp
+
+    def run_it(self, *args):
+        return subprocess.run([sys.executable, str(ROOT / "scripts" / "annotate_student_file.py"), *map(str, args)],
+                              capture_output=True, text=True)
+
+    def test_block_added_right_of_data_student_cells_untouched(self):
+        import openpyxl
+        with tempfile.TemporaryDirectory() as tmp:
+            src, fbp = self.make(tmp)
+            out = Path(tmp) / "out.xlsx"
+            r = self.run_it(src, fbp, out)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            ws = openpyxl.load_workbook(out)["Sheet1"]
+            self.assertEqual([ws["A1"].value, ws["B1"].value, ws["C1"].value], ["x", "y", "=A1&B1"])
+            self.assertIn("Feedback", ws["E1"].value)   # two empty columns after C
+            self.assertIn("Score: 9 / 10", ws["E1"].value)
+            texts = [c.value for row in ws["E1:G6"] for c in row if c.value]
+            self.assertTrue(any(str(t).startswith("'=BAD()") for t in texts))  # never a live formula
+            self.assertEqual(openpyxl.load_workbook(out)["Sheet2"].max_column, 1)  # unlisted sheet untouched
+            self.assertEqual(openpyxl.load_workbook(src)["Sheet1"].max_column, 3)  # original unchanged
+
+    def test_refuses_same_file_and_unknown_sheet_and_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, fbp = self.make(tmp)
+            self.assertEqual(self.run_it(src, fbp, src).returncode, 1)
+            fb = json.loads(fbp.read_text())
+            fb["sheets"]["Nope"] = {"items": []}
+            fbp.write_text(json.dumps(fb))
+            self.assertEqual(self.run_it(src, fbp, Path(tmp) / "o.xlsx").returncode, 1)
+            csv = Path(tmp) / "a.csv"
+            csv.write_text("a,b\n")
+            self.assertEqual(self.run_it(csv, fbp, Path(tmp) / "o2.xlsx").returncode, 3)
+
+
+class MacCompatibility(unittest.TestCase):
+    """Checks that can run without a Mac: NFC/NFD names, Excel limits, temp folders behind symlinks, setup script."""
+
+    def test_nfd_student_names_match_roster(self):
+        import unicodedata
+        d = data()
+        d["students"][0]["name"] = unicodedata.normalize("NFD", d["students"][0]["name"] + "Şəkər Ğ")
+        d["roster"][0] = unicodedata.normalize("NFC", d["students"][0]["name"])
+        self.assertFalse(has(check(d), "Duplicate"))
+        self.assertFalse(has(check(d), "Missing"))
+
+    def test_sheet_name_rules(self):
+        from build_report import sheet_name_problems
+        self.assertEqual(sheet_name_problems(["Ümumi icmal", "Tələbə analizi"]), [])
+        self.assertTrue(sheet_name_problems(["x" * 32]))
+        self.assertTrue(sheet_name_problems(["a/b"]))
+        self.assertTrue(sheet_name_problems(["A", "a"]))
+
+    def test_build_report_nfc_and_quote_prefix(self):
+        import unicodedata
+        from openpyxl import load_workbook
+        d = data()
+        d["students"][0]["notes"] = unicodedata.normalize("NFD", "=cmd Şəkər")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "r.xlsx"
+            from build_report import build
+            build(d, str(out))
+            wb = load_workbook(out)
+            hit = [c for ws in wb.worksheets for row in ws.iter_rows() for c in row
+                   if isinstance(c.value, str) and "Şəkər" in c.value]
+            self.assertTrue(hit)
+            self.assertTrue(all(c.value == unicodedata.normalize("NFC", c.value) for c in hit))
+            self.assertTrue(all(c.quotePrefix for c in hit if c.value.startswith("=")))
+
+    def test_workdir_behind_symlink(self):  # macOS: /var is a symlink to /private/var
+        import workdir
+        with tempfile.TemporaryDirectory() as tmp:
+            real = Path(tmp) / "private"
+            real.mkdir()
+            link = Path(tmp) / "var"
+            link.symlink_to(real, target_is_directory=True)
+            made = Path(tempfile.mkdtemp(prefix="review_", dir=link))
+            (made / workdir.MARKER).write_text("x")
+            self.assertEqual(workdir.clean(made), "")
+            self.assertFalse(made.exists())
+
+    def test_live_link_slug_keeps_azerbaijani_letters(self):
+        from live_link import slug
+        self.assertEqual(slug("Əlaqə şöbəsi"), "Elaqesobesi")
+
+    def test_setup_live_sh_runs_with_stubs(self):
+        import shutil
+        if not shutil.which("bash") or not shutil.which("openssl"):
+            self.skipTest("bash/openssl missing")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, stub = Path(tmp) / "home", Path(tmp) / "bin"
+            home.mkdir()
+            stub.mkdir()
+            for name in ("python3", "pgrep"):  # python3 -m pip succeeds; no OBS is running
+                f = stub / name
+                f.write_text("#!/bin/sh\nexit " + ("1" if name == "pgrep" else "0") + "\n")
+                f.chmod(0o755)
+            env = dict(os.environ, HOME=str(home), PATH=f"{stub}:{os.environ['PATH']}")
+            if sys.platform == "darwin":
+                (home / "x").mkdir()
+            r = subprocess.run(["bash", str(ROOT / "scripts" / "setup_live.sh")], env=env, capture_output=True, text=True)
+            if sys.platform == "darwin":
+                self.skipTest("needs OBS.app logic; run by hand on a Mac")
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            pw = (home / ".assignment-review" / "obs_password.txt").read_text()
+            self.assertEqual(len(pw), 24)
+            cfg = json.loads((home / ".config/obs-studio/plugin_config/obs-websocket/config.json").read_text())
+            self.assertEqual(cfg["server_password"], pw)
+            self.assertTrue((home / ".config/obs-studio/basic/scenes/Lesson.json").exists())
 
 
 if __name__ == "__main__":

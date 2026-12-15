@@ -26,3 +26,8 @@ memory/
 # Python cache
 __pycache__/
 *.pyc
+
+# Lesson recordings must never go into the repo
+*.mp4
+*.mkv
+*.mov
