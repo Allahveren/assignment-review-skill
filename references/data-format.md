@@ -29,7 +29,7 @@ Each item of `students`:
 - `score`: max_points x weighted share, rounded to the step. `null` for `extension` and `excused`. `null` for `not_submitted` too (no grade is entered; the teacher decides).
 - `bonus_share` (0 to 1) and `bonus_points` when `bonus_max` is set.
 - `correct`, `warning`, `error`: counts; warning and error counts must match `issues`.
-- `issues[]`: `type` (`warning` or `error`), `task`, `where`, `what`, `comment`, `requirement` (required for errors: the task requirement such as "R4", or "Syllabus: <topic> not yet taught"), `correct_version`, `link`.
+- `issues[]`: `type` (`warning` or `error`), `task`, `where`, `what`, `comment`, `requirement` (required for errors: the task requirement such as "R4", or "Syllabus: <topic> not yet taught" (only after the teacher ruled it not allowed)), `correct_version`, `link`.
 - `suspicion`: `level` (`low`, `medium`, `high`), `evidence` (list, required for medium and high), `similar_to` (list of names, for copying).
 - `feedback`, `notes`, `grade_label` (optional).
 - `analysis`: `sessions_available` (number of earlier sessions with data), `history`, `strong`, `weak`, `recurring`, `trend`, `recommendation`, `academic_warning`, `submission_warning` (text with the evidence, or empty).
@@ -41,6 +41,7 @@ Each item of `earlier_sessions` (one student, one earlier session; the student m
 - `settings.json`: `language`, `grading_scale` (`max_points`, `rounding_step`, bands, weights or rubric notes; per group or task if they differ), `sql_dialect`, `ai_service_approved` (with the service name), `code_execution_approved`, `feedback_delivery` (`shared_material` default, chosen by the teacher; or `per_student_material`, `drive_link`), `late_penalty` (`after_hours`, `points`; default 24 and 1), `syllabus_covered` (group, then session, then the topics covered up to it; read from Classroom Materials, or given by the teacher if Materials are not enough).
 - `decisions.json`: the teacher's rulings: `date`, `situation`, `decision`, `scope` (`task`, `group`, `always`).
 - `students.json`: group, then student, then a profile: scores by session, performance by topic, strong and weak areas, recurring mistakes (with the sessions they appeared in), careless vs conceptual notes, solution patterns, submission habits, previous recommendations.
+- `untaught_rulings.json`: group, then item (function/method/command), then `ruling` (`allowed` or `not_allowed`), `tool`, `date`, and the students and places where it was first seen. Reused so the same item is not asked again for that group or course.
 - `rubric_bank.json`: per task, expected answers and accepted alternatives.
 - `teacher_style.json`: feedback tone, strictness, default practice and homework counts, question types, notes.
 
